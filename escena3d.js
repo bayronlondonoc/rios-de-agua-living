@@ -316,23 +316,59 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
     return 0.2;
   }
 
-  // ---------- Taxi ----------
+  // ---------- Taxi (hatchback amarillo, como los de Medellín) ----------
   function makeTaxi() {
     const g = new THREE.Group();
-    const yellow = std(0xffc300, { roughness: 0.35, metalness: 0.15 });
-    const glass = std(0x1c262e, { roughness: 0.08, metalness: 0.6 });
-    const black = std(0x141414, { roughness: 0.8 });
-    const rim = std(0xb9bcbf, { metalness: 0.7, roughness: 0.3 });
-    const head = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3c4, emissiveIntensity: 0.6 });
-    const tail = new THREE.MeshStandardMaterial({ color: 0xb3171c, emissive: 0x880000, emissiveIntensity: 0.5 });
-    box(4.2, 0.72, 1.74, yellow, 0, 0.66, 0, g);
-    box(2.25, 0.58, 1.56, glass, 0.2, 1.31, 0, g);
-    box(2.0, 0.08, 1.5, yellow, 0.25, 1.62, 0, g);
-    box(0.12, 0.58, 1.58, yellow, 0.2, 1.31, 0, g);
-    box(3.4, 0.1, 1.76, black, 0.1, 0.78, 0, g);
-    box(0.12, 0.28, 1.76, black, -2.12, 0.42, 0, g);
-    box(0.12, 0.28, 1.76, black, 2.12, 0.42, 0, g);
-    for (const z of [-0.6, 0.6]) { box(0.06, 0.16, 0.36, head, -2.11, 0.8, z, g); box(0.06, 0.16, 0.3, tail, 2.11, 0.8, z, g); }
+    const yellow = std(0xffc61a, { roughness: 0.3, metalness: 0.2 });
+    const glass = std(0x1a2228, { roughness: 0.06, metalness: 0.7 });
+    const black = std(0x151515, { roughness: 0.8 });
+    const rim = std(0xc3c6c9, { metalness: 0.75, roughness: 0.3 });
+    const head = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3c4, emissiveIntensity: 0.7 });
+    const tail = new THREE.MeshStandardMaterial({ color: 0xb3171c, emissive: 0x880000, emissiveIntensity: 0.6 });
+
+    // Perfil lateral extruido a lo ancho (frente hacia -x), con bordes redondeados
+    function extruir(puntos, ancho, bisel, mat) {
+      const s = new THREE.Shape();
+      puntos.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
+      s.closePath();
+      const geo = new THREE.ExtrudeGeometry(s, { depth: ancho, bevelEnabled: true, bevelThickness: bisel, bevelSize: bisel, bevelSegments: 4, curveSegments: 6 });
+      geo.translate(0, 0, -ancho / 2);
+      const m = new THREE.Mesh(geo, mat); m.castShadow = true; m.receiveShadow = true; g.add(m);
+      return m;
+    }
+    // carrocería baja: capó corto e inclinado, cola recta de hatchback
+    extruir([[-1.70, 0.34], [-1.76, 0.56], [-1.70, 0.76], [-1.05, 0.93], [1.66, 0.97], [1.72, 0.80], [1.70, 0.34]], 1.46, 0.07, yellow);
+    // cabina alta y redondeada (vidrios oscuros)
+    extruir([[-1.02, 0.93], [-0.32, 1.38], [1.28, 1.42], [1.64, 1.10], [1.67, 0.95]], 1.36, 0.05, glass);
+    // techo y parantes amarillos
+    box(1.5, 0.06, 1.38, yellow, 0.48, 1.46, 0, g);
+    box(0.09, 0.47, 1.47, yellow, 0.16, 1.18, 0, g);      // parante B
+    box(0.22, 0.4, 1.45, yellow, 1.42, 1.15, 0, g);       // parante C
+    // frente
+    box(0.05, 0.12, 0.62, black, -1.81, 0.62, 0, g);      // parrilla
+    box(0.12, 0.14, 1.5, black, -1.80, 0.4, 0, g);        // bómper
+    for (const z of [-0.5, 0.5]) {
+      const f = box(0.1, 0.13, 0.32, head, -1.73, 0.75, z, g); f.rotation.y = z > 0 ? 0.25 : -0.25;
+      box(0.06, 0.24, 0.2, tail, 1.77, 0.84, z * 1.24, g);
+      box(0.14, 0.1, 0.1, black, -0.78, 1.0, z * 1.74, g); // espejos
+    }
+    box(0.12, 0.14, 1.5, black, 1.78, 0.42, 0, g);        // bómper trasero
+    // placas
+    const pc = document.createElement('canvas'); pc.width = 256; pc.height = 96;
+    const px = pc.getContext('2d');
+    px.fillStyle = '#f3c51b'; px.fillRect(0, 0, 256, 96);
+    px.strokeStyle = '#111'; px.lineWidth = 6; px.strokeRect(4, 4, 248, 88);
+    px.fillStyle = '#111'; px.font = 'bold 54px sans-serif'; px.textAlign = 'center'; px.textBaseline = 'middle';
+    px.fillText('TMD 482', 128, 52);
+    const ptex = new THREE.CanvasTexture(pc); ptex.colorSpace = THREE.SRGBColorSpace;
+    const pm = new THREE.MeshStandardMaterial({ map: ptex });
+    const pw = new THREE.MeshStandardMaterial({ color: 0xf3c51b });
+    for (const [x, cara] of [[-1.84, 1], [1.83, 0]]) {
+      const mats = [pw, pw, pw, pw, pw, pw]; mats[cara] = pm;
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.12, 0.36), mats);
+      p.position.set(x, 0.5, 0); g.add(p);
+    }
+    // letrero TAXI pequeño en el techo
     const cv = document.createElement('canvas'); cv.width = 256; cv.height = 96;
     const cx = cv.getContext('2d');
     cx.fillStyle = '#fff'; cx.fillRect(0, 0, 256, 96);
@@ -341,20 +377,27 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
     const tm = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.25 });
     const wm = new THREE.MeshStandardMaterial({ color: 0xffffff });
-    const sign = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.24, 0.3), [wm, wm, wm, wm, tm, tm]);
-    sign.position.set(0.2, 1.78, 0); g.add(sign);
+    const sign = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.15, 0.2), [wm, wm, wm, wm, tm, tm]);
+    sign.position.set(0.45, 1.57, 0); g.add(sign);
+    // ruedas con pasos de rueda oscuros
     const wheels = [];
-    for (const x of [-1.35, 1.35]) for (const z of [-0.8, 0.8]) {
+    for (const x of [-1.12, 1.15]) for (const z of [-1, 1]) {
+      const arco = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.02, 20), black);
+      arco.rotation.x = Math.PI / 2; arco.position.set(x, 0.34, z * 0.81); g.add(arco);
       const w = new THREE.Group();
-      const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.26, 18), black);
-      tire.rotation.x = Math.PI / 2; w.add(tire);
-      w.add(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.08, 0.27), rim));
-      w.position.set(x, 0.34, z); g.add(w); wheels.push(w);
+      const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.24, 20), black);
+      tire.rotation.x = Math.PI / 2; tire.castShadow = true; w.add(tire);
+      const llanta = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.02, 12), rim);
+      llanta.rotation.x = Math.PI / 2; llanta.position.z = z * 0.125; w.add(llanta);
+      w.add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.05, 0.255), rim));
+      w.position.set(x, 0.3, z * 0.72); g.add(w); wheels.push(w);
     }
+    // puerta trasera derecha (lado del andén = -z), bisagra adelante
     const door = new THREE.Group();
-    door.position.set(0.2, 0.66, -0.88);
-    box(1.0, 0.72, 0.06, yellow, 0.5, 0, 0, door);
-    box(0.95, 0.5, 0.04, glass, 0.5, 0.62, 0, door);
+    door.position.set(0.2, 0.64, -0.81);
+    box(0.74, 0.6, 0.05, yellow, 0.37, 0, -0.02, door);
+    box(0.7, 0.4, 0.03, glass, 0.37, 0.52, 0.04, door);
+    box(0.08, 0.03, 0.03, black, 0.62, 0.2, -0.05, door); // manija
     g.add(door);
     g.traverse(o => { if (o.isMesh) o.castShadow = true; });
     return { g, wheels, door };
@@ -384,7 +427,7 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
   if (INTRO) { scene.add(taxi.g); scene.add(person.g); }
 
   // ---------- Animación de llegada ----------
-  const TZ = ROAD_N + 2.4, STOP_X = 2.4, START_X = 75, END_X = -110, px0 = STOP_X + 0.9;
+  const TZ = ROAD_N + 2.4, STOP_X = 2.4, START_X = 75, END_X = -110, px0 = STOP_X + 0.7;
   const PATH = [[px0, TZ - 1.35], [DOORX + 0.25, ROAD_N - 0.5], [DOORX + 0.25, D / 2 + 1.0], [DOORX, D / 2 - 1.4]];
   const SEG = PATH.slice(1).map((p, i) => Math.hypot(p[0] - PATH[i][0], p[1] - PATH[i][1]));
   const PLEN = SEG.reduce((a, b) => a + b, 0);
@@ -405,7 +448,7 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
   }
   function setTaxiX(x) {
     taxi.g.position.set(x, 0, TZ);
-    taxi.wheels.forEach(w => w.rotation.z = (START_X - x) / 0.34);
+    taxi.wheels.forEach(w => w.rotation.z = (START_X - x) / 0.3);
   }
   function updateArrival(dt) {
     if (!arr.playing) return;
