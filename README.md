@@ -3,8 +3,8 @@
 Página de una sola pantalla con el edificio en 3D y la llegada en taxi amarillo.
 
 **Cómo arranca:** lo primero que se ve es la intro a pantalla completa: llega el taxi,
-se baja una persona, la cámara pasa a primera persona, se abren las puertas y se entra
-al edificio. Ahí aparece la web; en el inicio queda solo el edificio para explorar.
+se baja una persona y la cámara la sigue desde arriba mientras camina y entra
+por la puerta. Ahí aparece la web; en el inicio queda solo el edificio para explorar.
 Botones: "Saltar intro" (o tecla Esc) y "Ver la llegada otra vez".
 Los tiempos de la intro están en `escena3d.js` (`T_ARRIVE`, `T_WALK`, `SPEED`).
 

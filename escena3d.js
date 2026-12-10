@@ -1,6 +1,6 @@
 // Escena 3D: edificio Ríos de Agua Living + calle.
 // Dos modos:
-//   'intro'    → llega el taxi, se baja la persona y la cámara pasa a primera persona hasta la puerta.
+//   'intro'    → llega el taxi, se baja la persona y la cámara la sigue desde arriba hasta que entra.
 //   'edificio' → solo el edificio, para explorar con el mouse.
 // Uso: const escena = crearEscena(canvas, { modo: 'intro', alEntrar: () => {...} });
 import * as THREE from 'three';
@@ -303,10 +303,10 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
     doorL.position.x = 2.67 - arr.doorK;
     doorR.position.x = 3.73 + arr.doorK;
 
-    camaraIntro(t, dt, walking);
+    camaraIntro(t, dt);
 
     // Al cruzar la puerta: avisar para pasar a la web
-    if (!arr.entro && t > T_WALK && P.g.position.z < D / 2 + 1.5) {
+    if (!arr.entro && t > T_WALK && P.g.position.z < D / 2 + 0.4) {
       arr.entro = true;
       alEntrar && alEntrar();
     }
@@ -314,12 +314,16 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
   }
   setTaxiX(START_X); person.g.visible = false;
 
-  // ---------- Cámara de la intro: plano de cine → primera persona ----------
+  // ---------- Cámara de la intro: plano de cine → sigue a la persona desde arriba ----------
   const cineIni = new THREE.Vector3(30, 6.5, 42), cineFin = new THREE.Vector3(9, 5.6, 25);
   const cineMira = new THREE.Vector3(40, 1.2, TZ);
-  const tmpPos = new THREE.Vector3(), tmpMira = new THREE.Vector3(), ojo = new THREE.Vector3(), ojoMira = new THREE.Vector3();
-  const T_FP = T_WALK - 0.5, T_FP_DUR = 1.8;      // cuándo y cuánto tarda el paso a primera persona
-  function camaraIntro(t, dt, walking) {
+  const tmpPos = new THREE.Vector3(), tmpMira = new THREE.Vector3();
+  const sigue = new THREE.Vector3(), sigueMira = new THREE.Vector3(), deseoPos = new THREE.Vector3(), deseoMira = new THREE.Vector3();
+  const OFF_CAM = new THREE.Vector3(1.2, 6.8, 7.2);  // arriba y detrás (lado de la calle)
+  const OFF_MIRA = new THREE.Vector3(0, 0.6, -1.8);  // un poco delante de la persona
+  const T_SIG = T_OUT, T_SIG_DUR = 2.2;              // cuándo y cuánto tarda en pasar a seguirla
+  let sigueIni = false;
+  function camaraIntro(t, dt) {
     // 1) plano de cine que acompaña al taxi
     tmpPos.lerpVectors(cineIni, cineFin, ease(t / 8));
     const deseo = t < T_ARRIVE
@@ -327,19 +331,22 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
       : tmpMira.set(px0, 1.2, TZ - 1.0);
     cineMira.lerp(deseo, Math.min(1, dt * 2.5));
 
-    // 2) ojos de la persona, mirando hacia donde camina y un poco hacia arriba
-    const bob = walking ? Math.sin(arr.phase * 2) * 0.035 : 0;
+    // 2) cámara que sigue a la persona desde arriba, con suavidad
     const P = person.g.position;
-    ojo.set(P.x + arr.dx * 0.12, P.y + 1.66 + bob, P.z + arr.dz * 0.12);
-    ojoMira.set(ojo.x + arr.dx * 6, ojo.y + 0.9, ojo.z + arr.dz * 6);
+    deseoPos.copy(P).add(OFF_CAM);
+    deseoMira.copy(P).add(OFF_MIRA);
+    if (t >= T_SIG && !sigueIni) { sigue.copy(deseoPos); sigueMira.copy(deseoMira); sigueIni = true; }
+    if (sigueIni) {
+      sigue.lerp(deseoPos, Math.min(1, dt * 2.2));
+      sigueMira.lerp(deseoMira, Math.min(1, dt * 3));
+    }
 
-    const k = ease((t - T_FP) / T_FP_DUR);
-    camera.position.lerpVectors(tmpPos, ojo, k);
-    controls.target.lerpVectors(cineMira, ojoMira, k);
-    camera.fov = 40 + 22 * k;
+    const k = sigueIni ? ease((t - T_SIG) / T_SIG_DUR) : 0;
+    camera.position.lerpVectors(tmpPos, sigue, k);
+    controls.target.lerpVectors(cineMira, sigueMira, k);
+    camera.fov = 40 + 6 * k;
     camera.updateProjectionMatrix();
     camera.lookAt(controls.target);
-    if (k > 0.55) person.g.visible = false;     // en primera persona no se ve el propio cuerpo
   }
 
   // ---------- Vistas de cámara ----------
