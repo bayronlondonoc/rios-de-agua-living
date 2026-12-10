@@ -6,7 +6,7 @@ const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 const STATE = { intro: false, vista: 'inicio', noche: false, girar: true, sonido: false };
 let escena = null;       // edificio del inicio
 let introEscena = null;  // llegada en taxi (pantalla completa)
-const cargar3D = () => import('./escena3d.js?v=20261210b');
+const cargar3D = () => import('./escena3d.js?v=20261210c');
 
 // =====================================================================
 //  INTRO: llega el taxi, se baja la persona y entramos en primera persona

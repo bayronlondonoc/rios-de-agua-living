@@ -140,15 +140,46 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
     }
     g.position.set(x, 0, z); scene.add(g);
   }
+  // Árboles frondosos de copa irregular (como los de la Cra. 81), con varios tonos de verde
+  const verdes = [0x4f6e3c, 0x5f7d45, 0x6e8c4f, 0x48663a].map(c => std(c, { roughness: 0.9, flatShading: true }));
+  let semilla = 7;
+  const rnd = () => (semilla = (semilla * 16807) % 2147483647) / 2147483647;
   function tree(x, z, h) {
-    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.3, h * 0.5, 8), M.trunk);
-    t.position.set(x, h * 0.25, z); t.castShadow = true; scene.add(t);
-    const c = new THREE.Mesh(new THREE.IcosahedronGeometry(h * 0.33, 1), M.tree);
-    c.position.set(x, h * 0.72, z); c.castShadow = true; scene.add(c);
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.38, h * 0.55, 8), M.trunk);
+    t.position.set(x, h * 0.275, z); t.castShadow = true; scene.add(t);
+    const r = h * 0.3, n = 5 + Math.floor(rnd() * 3);
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + rnd(), d = i ? r * (0.55 + rnd() * 0.35) : 0;
+      const c = new THREE.Mesh(new THREE.IcosahedronGeometry(r * (0.6 + rnd() * 0.35), 1), verdes[Math.floor(rnd() * 4)]);
+      c.position.set(x + Math.cos(a) * d, h * 0.68 + (i ? rnd() * r * 0.6 - r * 0.2 : r * 0.35), z + Math.sin(a) * d);
+      c.scale.y = 0.8; c.castShadow = true; c.receiveShadow = true; scene.add(c);
+    }
   }
+  function seto(x0, x1, z, alto = 0.9, fondo = 0.8) {
+    box(x1 - x0, alto, fondo, verdes[1], (x0 + x1) / 2, 0.2 + alto / 2, z);
+  }
+  function arbusto(x, z, s = 1) {
+    const b = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55 * s, 1), verdes[Math.floor(rnd() * 4)]);
+    b.position.set(x, 0.2 + 0.35 * s, z); b.scale.y = 0.75; b.castShadow = true; scene.add(b);
+  }
+  // palmas junto a la terraza
   palm(-8.5, D / 2 + 3.5, 11); palm(-11, D / 2 + 2.6, 8.5); palm(-6.5, D / 2 + 4, 7);
-  tree(-14, D / 2 + 4, 9); tree(16, D / 2 + 4.2, 7); tree(26, D / 2 + 4, 8);
-  tree(-24, ROAD_S + 2.6, 8); tree(-6, ROAD_S + 2.6, 7); tree(34, ROAD_S + 2.6, 8.5);
+  palm(8.2, D / 2 + 2.4, 9.5); palm(-19, D / 2 + 2.8, 10);
+  // andén del edificio: árboles grandes y setos al pie de las fachadas
+  for (const [x, h] of [[-14, 10], [-23, 11], [-31, 9.5], [-40, 11], [14, 8.5], [21, 10.5], [29, 9], [38, 11], [47, 10]]) tree(x, D / 2 + 4.3 + rnd() * 0.6, h);
+  seto(-42, -6.2, D / 2 + 0.6); seto(6.2, 48, D / 2 + 0.6);
+  for (let x = -40; x < -6; x += 2.3) arbusto(x, D / 2 + 1.4, 0.9 + rnd() * 0.5);
+  for (let x = 7.5; x < 46; x += 2.3) arbusto(x, D / 2 + 1.4, 0.9 + rnd() * 0.5);
+  // andén de enfrente: árboles enormes que se asoman sobre la calle, seto y zona verde
+  for (const [x, h] of [[-6, 9], [-15, 12], [-26, 13], [-37, 11], [-48, 12], [42, 12], [52, 13], [62, 11]]) tree(x, ROAD_S + 2.8, h);
+  const grama = std(0x6f8f4a, { roughness: 1 });
+  const gr = new THREE.Mesh(new THREE.PlaneGeometry(200, 18), grama);
+  gr.rotation.x = -Math.PI / 2; gr.position.set(0, 0.03, ROAD_S + 13.5); gr.receiveShadow = true; scene.add(gr);
+  seto(-70, 70, ROAD_S + 5.1, 1.1, 0.9);
+  // bosque de fondo (detrás del edificio y al otro lado de la calle)
+  for (let i = 0; i < 22; i++) tree(-70 + i * 6.5 + rnd() * 3, -26 - rnd() * 14, 11 + rnd() * 6);
+  for (let i = 0; i < 12; i++) { const x = -80 + i * 7 + rnd() * 3; tree(x, ROAD_S + 9 + rnd() * 8, 10 + rnd() * 6); }
+  for (let i = 0; i < 6; i++) tree(58 + i * 7 + rnd() * 3, ROAD_S + 9 + rnd() * 8, 10 + rnd() * 6);
 
   function streetLamp(x, z, dir) {
     const pole = std(0x5c5650, { roughness: 0.6 });
