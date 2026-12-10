@@ -66,16 +66,13 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
   const litGlass = () => { const m = M.glass.clone(); windowMats.push(m); return m; };
 
   // ---------- Edificio ----------
-  const W = 10, D = 16, GF = 4.2, FH = 2.85, N = 15, H = GF + N * FH;
+  const W = 10, D = 16, GF = 5.6, FH = 2.85, N = 15, H = GF + N * FH;
   box(W, H, D, M.white, 0, H / 2, 0);
-  box(1.1, H + 0.6, 1.4, M.white, W / 2 - 0.55, (H + 0.6) / 2, D / 2 + 0.7);
+  box(1.1, H - GF + 0.6, 1.4, M.white, W / 2 - 0.55, GF + (H - GF + 0.6) / 2, D / 2 + 0.7);
   box(0.5, H - GF, 1.2, M.white, 0.6, GF + (H - GF) / 2, D / 2 + 0.6);
   box(W + 0.3, 1.1, D + 0.3, M.white, 0, H + 0.55, 0);
   box(4, 2.4, 4, M.white2, -1.5, H + 1.2, -3);
   box(0.12, 5, 0.12, M.frame, 2.5, H + 2.5, 2);
-  box(W + 0.05, GF, 0.3, M.brick, 0, GF / 2, D / 2 + 0.05);
-  box(W - 3, GF - 1, 0.1, litGlass(), -1, GF / 2 + 0.1, D / 2 + 0.25);
-  box(2.2, 3, 0.12, std(0x9a6a45, { emissive: 0x7a4a2a, emissiveIntensity: 0.55 }), 3.2, 1.5, D / 2 + 0.25); // lobby cálido
 
   for (let i = 0; i < N; i++) {
     const y0 = GF + i * FH, left = i % 2 === 0;
@@ -164,10 +161,160 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
   streetLamp(14, ROAD_N - 0.6, 1); streetLamp(-26, ROAD_N - 0.6, 1);
   streetLamp(-6, ROAD_S + 0.6, -1); streetLamp(30, ROAD_S + 0.6, -1);
 
-  const doorGlass = new THREE.MeshStandardMaterial({ color: 0x9fc0cc, transparent: true, opacity: 0.45, roughness: 0.05 });
-  const doorL = box(1.05, 2.7, 0.06, doorGlass, 2.67, 1.4, D / 2 + 0.36);
-  const doorR = box(1.05, 2.7, 0.06, doorGlass, 3.73, 1.4, D / 2 + 0.36);
-  box(2.4, 0.15, 0.2, M.frame, 3.2, 2.8, D / 2 + 0.36);
+  // ---------- Entrada (según el render de referencia) ----------
+  // Terraza con café a la izquierda, escalera iluminada, garaje de madera al centro con el lobby
+  // de vidrio encima, y a la derecha el acceso con letrero RÍOS DE AGUA y rampa.
+  const FZ = D / 2;                         // plano de la fachada
+  const PL = 1.4;                           // altura del podio de la entrada
+  const luzMats = [];                       // luces de la entrada (más fuertes al atardecer / noche)
+  const luz = (hex = 0xffc27a, i = 0.9) => { const m = new THREE.MeshStandardMaterial({ color: 0xfff1dc, emissive: hex, emissiveIntensity: i }); m.userData.base = i; luzMats.push(m); return m; };
+  const conc = std(0xc9c2b6, { roughness: 0.95 });
+  const conc2 = std(0xb5ada1, { roughness: 0.95 });
+  const negro = std(0x1f1f21, { roughness: 0.55 });
+  const letrero = std(0x2c2c2e, { roughness: 0.7 });
+  const interior = std(0x8f7a64, { roughness: 0.2, metalness: 0.1, emissive: 0xffb062, emissiveIntensity: 0.32 });
+  luzMats.push(interior); interior.userData.base = 0.32;
+  const madera = std(0x8a5634, { roughness: 0.6 });
+  const verde = std(0x5d7a45, { roughness: 0.85 });
+  const verde2 = std(0x7d9a52, { roughness: 0.85 });
+
+  function marcoVidrio(x0, x1, y0, y1, z, cols) {   // vitrina con perfilería negra
+    const w = x1 - x0, h = y1 - y0, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    box(w, h, 0.06, interior, cx, cy, z);
+    for (let i = 0; i <= cols; i++) box(0.08, h, 0.12, negro, x0 + (w * i) / cols, cy, z + 0.04);
+    box(w, 0.1, 0.12, negro, cx, y0 + 0.05, z + 0.04);
+    box(w, 0.1, 0.12, negro, cx, y1 - 0.05, z + 0.04);
+  }
+  function planta(x, y, z, s = 1, mat = verde) {    // planta de hojas largas
+    const g = new THREE.Group();
+    for (let i = 0; i < 7; i++) {
+      const hoja = new THREE.Mesh(new THREE.ConeGeometry(0.06 * s, 0.75 * s, 4), i % 2 ? mat : verde2);
+      hoja.geometry.translate(0, 0.37 * s, 0);
+      hoja.rotation.set(0.35 + (i % 3) * 0.12, (i / 7) * Math.PI * 2, 0, 'YXZ');
+      hoja.castShadow = true; g.add(hoja);
+    }
+    g.position.set(x, y, z); scene.add(g);
+  }
+  function maceta(x, y, z) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.17, 0.5, 14), negro);
+    m.position.set(x, y + 0.25, z); m.castShadow = true; scene.add(m);
+    planta(x, y + 0.45, z, 1.5);
+  }
+  function aplique(x, y, z) {                        // aplique de pared negro con luz
+    box(0.12, 0.32, 0.1, negro, x, y, z);
+    box(0.08, 0.12, 0.02, luz(0xffd08a, 1.4), x, y - 0.05, z + 0.06);
+  }
+  function foco(x, y, z) { box(0.14, 0.03, 0.14, luz(0xfff0c8, 1.6), x, y, z); }
+
+  // Planta baja: muro de concreto claro detrás de todo
+  box(W + 0.05, GF, 0.2, conc, 0, GF / 2, FZ - 0.08);
+
+  // --- Terraza (izquierda) ---
+  const TX0 = -5, TX1 = -0.5, TZ1 = FZ + 2.4;
+  box(TX1 - TX0, PL, TZ1 - FZ, conc, (TX0 + TX1) / 2, PL / 2, (FZ + TZ1) / 2);           // podio
+  marcoVidrio(TX0 + 0.15, TX1 - 0.1, PL, PL + 2.6, FZ + 0.06, 3);                       // vitrina
+  box(TX1 - TX0 + 0.4, 0.32, TZ1 - FZ + 0.1, negro, (TX0 + TX1) / 2 + 0.2, PL + 2.95, (FZ + TZ1) / 2); // marquesina
+  for (const x of [-4.2, -2.75, -1.3]) for (const z of [FZ + 0.8, FZ + 1.9]) foco(x, PL + 2.78, z);
+  for (const [x, z] of [[-4, FZ + 1.3], [-2.7, FZ + 1.5], [-1.4, FZ + 1.2]]) {               // mesas de café
+    const top = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.04, 16), negro); top.position.set(x, PL + 0.74, z); scene.add(top);
+    box(0.05, 0.72, 0.05, negro, x, PL + 0.37, z);
+    for (const dx of [-0.5, 0.5]) { box(0.38, 0.06, 0.38, negro, x + dx, PL + 0.45, z); box(0.38, 0.45, 0.05, negro, x + dx, PL + 0.7, z + (dx < 0 ? -0.18 : 0.18)); box(0.04, 0.45, 0.04, negro, x + dx, PL + 0.22, z); }
+  }
+  // jardinera frente a la terraza, con luces hacia arriba
+  const JX1 = -2.5;
+  box(JX1 - TX0, PL + 0.1, 1.5, conc2, (TX0 + JX1) / 2, (PL + 0.1) / 2, TZ1 + 0.75);
+  for (let x = TX0 + 0.35; x < JX1 - 0.2; x += 0.55) { planta(x, PL + 0.1, TZ1 + 0.75, 1.2); box(0.08, 0.05, 0.08, luz(0xffd08a, 2), x, PL + 0.13, TZ1 + 1.35); }
+  // escalera con luz bajo cada peldaño
+  const SX0 = -2.45, SX1 = -0.55, NST = 6, RUN = 0.32;
+  for (let i = 0; i < NST; i++) {
+    const top = 0.2 + (PL - 0.2) * (i + 1) / NST;
+    const zf = TZ1 + (NST - 1 - i) * RUN + RUN;            // borde delantero del peldaño
+    box(SX1 - SX0, top, RUN, conc, (SX0 + SX1) / 2, top / 2, zf - RUN / 2);
+    box(SX1 - SX0 - 0.1, 0.03, 0.02, luz(0xffcf85, 1.8), (SX0 + SX1) / 2, top - 0.06, zf + 0.01);
+  }
+  box(0.25, PL + 0.5, 1.9, conc2, SX1 + 0.12, (PL + 0.5) / 2, TZ1 + 0.95);              // murete derecho
+  box(0.06, 0.5, 0.06, negro, SX1 + 0.12, PL + 0.75, TZ1 + 1.75);                       // poste de luz
+  box(0.05, 0.3, 0.03, luz(0xffd08a, 1.6), SX1 + 0.12, PL + 0.75, TZ1 + 1.79);
+
+  // --- Centro: garaje de madera y lobby de vidrio encima ---
+  const GX0 = -0.35, GX1 = 1.65, GC = (GX0 + GX1) / 2;
+  box(GX1 - GX0 + 0.3, PL, 0.35, conc2, GC, PL / 2, FZ + 0.15);                         // marco del garaje
+  box(GX1 - GX0 - 0.1, PL - 0.3, 0.06, madera, GC, 0.2 + (PL - 0.3) / 2, FZ + 0.36);   // puerta de madera
+  for (let i = 1; i < 5; i++) box(GX1 - GX0 - 0.1, 0.02, 0.02, negro, GC, 0.2 + i * (PL - 0.3) / 5, FZ + 0.4);
+  for (let i = 1; i < 4; i++) box(0.02, PL - 0.3, 0.02, negro, GX0 + 0.05 + i * (GX1 - GX0 - 0.1) / 4, 0.2 + (PL - 0.3) / 2, FZ + 0.4);
+  foco(GX0 + 0.45, PL - 0.06, FZ + 0.3); foco(GX1 - 0.45, PL - 0.06, FZ + 0.3);
+  box(GX1 - GX0 + 0.3, 0.12, 0.7, conc, GC, PL + 0.06, FZ + 0.3);                       // repisa
+  marcoVidrio(GX0, GX1, PL + 0.12, PL + 2.6, FZ + 0.06, 2);                              // lobby de vidrio
+  box(GX1 - GX0 + 0.1, 0.12, 0.2, negro, GC, PL + 2.65, FZ + 0.1);
+  maceta(GX0 + 0.5, PL + 0.12, FZ + 0.25); maceta(GX1 - 0.5, PL + 0.12, FZ + 0.25);
+
+  // --- Derecha: acceso principal, letrero y rampa ---
+  const EX0 = 1.85, EX1 = 5.0, EZ1 = FZ + 1.4, DOORX = 3.55;
+  box(EX1 - EX0, PL, EZ1 - FZ, conc, (EX0 + EX1) / 2, PL / 2, (FZ + EZ1) / 2);          // descanso
+  marcoVidrio(EX0 + 0.1, EX1 - 0.15, PL, PL + 2.6, FZ + 0.06, 3);                        // fachada de vidrio
+  const doorGlass = new THREE.MeshStandardMaterial({ color: 0x9fb8bf, transparent: true, opacity: 0.4, roughness: 0.05 });
+  const doorL = box(0.9, 2.45, 0.05, doorGlass, DOORX - 0.45, PL + 1.24, FZ + 0.2);
+  const doorR = box(0.9, 2.45, 0.05, doorGlass, DOORX + 0.45, PL + 1.24, FZ + 0.2);
+  box(0.04, 0.6, 0.04, negro, 0.37, 0, 0.05, doorL);
+  maceta(EX0 + 0.45, PL, FZ + 0.4); maceta(EX1 - 0.45, PL, FZ + 0.4);
+  // letrero RÍOS DE AGUA · LIVING en caja oscura volada
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 340;
+  const signTex = new THREE.CanvasTexture(cv); signTex.colorSpace = THREE.SRGBColorSpace;
+  function pintarLetrero() {
+    const c = cv.getContext('2d');
+    c.fillStyle = '#2c2c2e'; c.fillRect(0, 0, 1024, 340);
+    c.strokeStyle = '#eadfce'; c.lineWidth = 4; c.lineCap = 'round';
+    for (let k = 0; k < 3; k++) {                    // ondas del logo
+      c.beginPath();
+      for (let x = 0; x <= 90; x += 3) { const y = 52 + k * 15 + Math.sin(x / 14) * 5; x ? c.lineTo(467 + x, y) : c.moveTo(467 + x, y); }
+      c.stroke();
+    }
+    c.fillStyle = '#eadfce'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '300 96px "Josefin Sans", "Century Gothic", sans-serif';
+    c.fillText('RÍOS DE AGUA', 512, 175);
+    c.font = '300 38px "Josefin Sans", "Century Gothic", sans-serif';
+    c.fillText('L I V I N G', 512, 262);
+    c.fillRect(270, 260, 130, 2); c.fillRect(624, 260, 130, 2);
+    signTex.needsUpdate = true;
+  }
+  pintarLetrero();
+  document.fonts && document.fonts.ready.then(pintarLetrero);
+  const signFront = new THREE.MeshStandardMaterial({ map: signTex, emissive: 0xffffff, emissiveMap: signTex, emissiveIntensity: 0.18, roughness: 0.7 });
+  const sign = new THREE.Mesh(new THREE.BoxGeometry(EX1 - EX0 + 0.6, 1.35, 1.9), [letrero, letrero, letrero, letrero, signFront, letrero]);
+  sign.position.set((EX0 + EX1) / 2 + 0.1, PL + 3.35, FZ + 0.95); sign.castShadow = true; scene.add(sign);
+  for (const x of [EX0 + 0.5, DOORX, EX1 - 0.5]) foco(x, PL + 2.66, FZ + 1.3);
+  aplique(EX1 + 0.02, PL + 1.9, FZ + 0.4);
+  aplique(TX0 - 0.02, PL + 1.9, FZ + 0.6);
+  // rampa con muretes y luz rasante
+  const RX0 = 3.0, RX1 = 4.6, RZ0 = EZ1, RZ1 = EZ1 + 3.2, ang = Math.atan2(PL - 0.2, RZ1 - RZ0), largo = Math.hypot(PL - 0.2, RZ1 - RZ0);
+  const rampa = new THREE.Group();
+  rampa.position.set((RX0 + RX1) / 2, (PL + 0.2) / 2, (RZ0 + RZ1) / 2); rampa.rotation.x = ang; scene.add(rampa);
+  box(RX1 - RX0, 0.2, largo, conc, 0, -0.1, 0, rampa);
+  for (const sx of [-1, 1]) {
+    box(0.2, 0.9, largo, conc2, sx * ((RX1 - RX0) / 2 + 0.1), 0.35, 0, rampa);
+    box(0.02, 0.03, largo - 0.2, luz(0xffcf85, 1.6), sx * ((RX1 - RX0) / 2 - 0.01), 0.1, 0, rampa);
+  }
+  box(RX1 - RX0 + 0.4, PL, 0.3, conc2, (RX0 + RX1) / 2, PL / 2 - 0.2, RZ0 + 0.5);        // relleno bajo la rampa
+  box(0.5, 0.75, 3.4, conc2, 4.95, 0.55, RZ0 + 1.7);                                     // jardinera lateral
+  for (let z = RZ0 + 0.3; z < RZ1; z += 0.55) planta(4.95, 0.9, z, 1.1);
+  // hueco a la izquierda de la rampa (entre garaje y rampa)
+  box(RX0 - EX0, 0.9, 1.2, conc2, (EX0 + RX0) / 2, 0.65, EZ1 + 0.6);
+  for (let x = EX0 + 0.3; x < RX0 - 0.2; x += 0.45) planta(x, 1.1, EZ1 + 0.6, 1.0);
+
+  // ventanas iluminadas sobre la marquesina
+  for (const x of [-3.9, -2.2]) { box(1.1, 0.75, 0.08, interior, x, PL + 3.55, FZ + 0.05); box(1.2, 0.85, 0.05, negro, x, PL + 3.55, FZ + 0.02); }
+  box(1.0, 0.05, 0.06, negro, -1.2, PL + 3.55, FZ + 0.06);
+
+  // altura del suelo donde camina la persona (andén, rampa o descanso)
+  function sueloEn(x, z) {
+    if (z > ROAD_N - 0.1) return 0;
+    if (x > RX0 - 0.1 && x < RX1 + 0.1) {
+      if (z <= RZ0) return PL;
+      if (z < RZ1) return PL - (PL - 0.2) * (z - RZ0) / (RZ1 - RZ0);
+    }
+    if (z <= EZ1 && x > EX0) return PL;
+    return 0.2;
+  }
 
   // ---------- Taxi ----------
   function makeTaxi() {
@@ -238,7 +385,7 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
 
   // ---------- Animación de llegada ----------
   const TZ = ROAD_N + 2.4, STOP_X = 2.4, START_X = 75, END_X = -110, px0 = STOP_X + 0.9;
-  const PATH = [[px0, TZ - 1.35], [px0, ROAD_N - 0.7], [3.2, D / 2 + 1.6], [3.2, D / 2 - 1.4]];
+  const PATH = [[px0, TZ - 1.35], [DOORX + 0.25, ROAD_N - 0.5], [DOORX + 0.25, D / 2 + 1.0], [DOORX, D / 2 - 1.4]];
   const SEG = PATH.slice(1).map((p, i) => Math.hypot(p[0] - PATH[i][0], p[1] - PATH[i][1]));
   const PLEN = SEG.reduce((a, b) => a + b, 0);
   const SPEED = 1.25, T_ARRIVE = 7, T_DOOR = 7.2, T_OUT = 7.9, T_WALK = 8.6;
@@ -283,7 +430,7 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
     } else {
       const d = (t - T_WALK) * SPEED, p = pointAt(Math.min(d, PLEN));
       P.g.visible = d < PLEN - 0.2;
-      const y = p.z < ROAD_N - 0.1 ? 0.2 : 0;
+      const y = sueloEn(p.x, p.z);
       P.g.position.set(p.x, P.g.position.y + (y - P.g.position.y) * Math.min(1, dt * 12), p.z);
       const len = Math.hypot(p.dx, p.dz) || 1;
       arr.dx = p.dx / len; arr.dz = p.dz / len;
@@ -298,10 +445,10 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
     to(P.legL, s * 0.55); to(P.legR, -s * 0.55); to(P.armL, -s * 0.45); to(P.armR, s * 0.2);
 
     const activo = t > T_OUT && t < T_INSIDE;
-    const near = activo && Math.hypot(P.g.position.x - 3.2, P.g.position.z - (D / 2 + 0.4)) < 3.2;
+    const near = activo && Math.hypot(P.g.position.x - DOORX, P.g.position.z - (D / 2 + 0.4)) < 3.4;
     arr.doorK += ((near ? 1 : 0) - arr.doorK) * Math.min(1, dt * 4);
-    doorL.position.x = 2.67 - arr.doorK;
-    doorR.position.x = 3.73 + arr.doorK;
+    doorL.position.x = DOORX - 0.45 - 0.85 * arr.doorK;
+    doorR.position.x = DOORX + 0.45 + 0.85 * arr.doorK;
 
     camaraIntro(t, dt);
 
@@ -352,6 +499,7 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
   // ---------- Vistas de cámara ----------
   const VISTAS = {
     inicio: { p: [-34, 20, 52], t: [0, 19, 0] },
+    entrada: { p: [1.5, 4.2, 25], t: [0.3, 3.0, 8] },
     fachada: { p: [0, 24, 66], t: [0, 24, 0] },
     calle: { p: [-12, 1.7, 30], t: [0, 30, 0] },
     aerea: { p: [-58, 78, 64], t: [0, 18, 0] },
@@ -377,12 +525,28 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
     sun.intensity = on ? 0.15 : 2.3;
     hemi.intensity = on ? 0.25 : 0.95;
     lampMats.forEach(m => m.emissiveIntensity = on ? 2.2 : 0);
+    luzMats.forEach(m => m.emissiveIntensity = m.userData.base * (on ? 1.8 : 1));
     windowMats.forEach((m, i) => {
       const lit = on && ((i * 7919) % 100) < 55;
       m.emissive.set(lit ? 0xffc77a : 0x000000);
       m.emissiveIntensity = lit ? 0.9 : 0;
     });
   }
+
+  // Atardecer para la intro: luz dorada y la entrada encendida, como en el render de referencia
+  function atardecer() {
+    scene.fog.color.set(0xe6d2bb);
+    sun.color.set(0xffd4a8); sun.intensity = 1.5; sun.position.set(-60, 32, 55);
+    hemi.color.set(0xfff0dc); hemi.intensity = 0.8;
+    lampMats.forEach(m => m.emissiveIntensity = 1.2);
+    luzMats.forEach(m => m.emissiveIntensity = m.userData.base * 1.6);
+    windowMats.forEach((m, i) => {
+      const lit = ((i * 7919) % 100) < 30;
+      m.emissive.set(lit ? 0xffc77a : 0x000000);
+      m.emissiveIntensity = lit ? 0.6 : 0;
+    });
+  }
+  if (INTRO) atardecer();
 
   // ---------- Render (solo cuando el lienzo está en pantalla) ----------
   let visible = true;
