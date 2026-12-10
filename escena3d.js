@@ -181,6 +181,96 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
   for (let i = 0; i < 12; i++) { const x = -80 + i * 7 + rnd() * 3; tree(x, ROAD_S + 9 + rnd() * 8, 10 + rnd() * 6); }
   for (let i = 0; i < 6; i++) tree(58 + i * 7 + rnd() * 3, ROAD_S + 9 + rnd() * 8, 10 + rnd() * 6);
 
+  // ---------- La cuadra (solo en la intro): vecinos reales de la Cl. 48B ----------
+  if (INTRO) {
+    const ladrillo = std(0xa65a3c, { roughness: 0.95 });
+    const ladrillo2 = std(0x95503a, { roughness: 0.95 });
+    const vidrioOsc = std(0x2a3238, { roughness: 0.15, metalness: 0.4 });
+    const rejaNegra = std(0x1c1c1c, { roughness: 0.6 });
+    const blancoC = std(0xf1eee8, { roughness: 0.85 });
+    const crema = std(0xe8dcc0, { roughness: 0.9 });
+    const tejaOsc = std(0x4a3a30, { roughness: 0.8 });
+    const verdeSeto = std(0x5f8a3c, { roughness: 0.9 });
+    const FRENTE = D / 2;                         // línea de fachadas
+
+    // Torre alta de ladrillo con balcones salientes, portones negros y muro con setos
+    function torreLadrillo(x0, x1, pisos, fondo = 16) {
+      const w = x1 - x0, cx = (x0 + x1) / 2, h = 4 + pisos * 2.8, z = FRENTE - fondo / 2 - 1.2;
+      box(w, h, fondo, ladrillo, cx, h / 2, z);
+      box(w * 0.42, h + 2.5, fondo * 0.5, ladrillo2, cx - w * 0.12, (h + 2.5) / 2, z + 1);       // núcleo más alto
+      const zf = z + fondo / 2;
+      for (let p = 0; p < pisos; p++) {
+        const y = 4 + p * 2.8 + 1.2;
+        for (const k of [0.2, 0.5, 0.8]) {
+          const x = x0 + w * k;
+          box(1.4, 1.5, 0.1, vidrioOsc, x, y + 0.2, zf + 0.02);
+          if (k !== 0.5) box(2.6, 1.0, 1.4, ladrillo2, x, y - 0.75, zf + 0.7);                    // balcón saliente
+        }
+        box(0.5, 2.8, 0.9, ladrillo2, x0 + w * 0.35, y, zf + 0.45);                                // aletas verticales
+        box(0.5, 2.8, 0.9, ladrillo2, x0 + w * 0.65, y, zf + 0.45);
+      }
+      // base: muro, dos portones negros y setos
+      box(w, 4, 1.2, ladrillo, cx, 2, FRENTE + 0.2);
+      box(w * 0.28, 3.2, 0.12, rejaNegra, x0 + w * 0.25, 1.8, FRENTE + 0.85);
+      box(w * 0.2, 3.2, 0.12, rejaNegra, x0 + w * 0.56, 1.8, FRENTE + 0.85);
+      for (let i = 0; i < 14; i++) box(0.05, 3.1, 0.05, ladrillo2, x0 + w * 0.12 + i * (w * 0.26 / 13), 1.8, FRENTE + 0.93);
+      box(w * 0.22, 1.2, 0.3, ladrillo, x1 - w * 0.12, 0.8, FRENTE + 0.9);
+      box(w * 0.5, 0.7, 0.9, verdeSeto, cx + w * 0.15, 0.55, FRENTE + 1.5);
+    }
+    // Edificio mediano de ladrillo con esquinas blancas
+    function medianoLadrillo(x0, x1, pisos) {
+      const w = x1 - x0, cx = (x0 + x1) / 2, h = 2 + pisos * 2.7, z = FRENTE - 7;
+      box(w, h, 12, ladrillo, cx, h / 2, z);
+      for (const x of [x0 + 0.25, x1 - 0.25]) box(0.6, h + 0.4, 12.2, blancoC, x, (h + 0.4) / 2, z);
+      box(w + 0.3, 0.5, 12.3, blancoC, cx, h + 0.25, z);
+      for (let p = 0; p < pisos; p++) {
+        const y = 2 + p * 2.7 + 1.3;
+        for (const k of [0.25, 0.75]) {
+          box(1.6, 1.4, 0.1, vidrioOsc, x0 + w * k, y + 0.1, z + 6.02);
+          box(0.06, 1.4, 0.06, blancoC, x0 + w * k, y + 0.1, z + 6.08);
+        }
+        box(2.4, 0.15, 1.2, blancoC, x0 + w * 0.5, y - 0.9, z + 6.6);                              // balcón central
+        box(2.4, 0.9, 0.06, vidrioOsc, x0 + w * 0.5, y - 0.4, z + 7.2);
+      }
+      box(w * 0.9, 0.8, 0.8, verdeSeto, cx, 0.6, FRENTE + 1.3);
+    }
+    // Casa de dos pisos crema con techo oscuro y reja
+    function casa(x0, x1, zf, color = crema, mira = 1) {
+      const w = x1 - x0, cx = (x0 + x1) / 2, z = zf - mira * 4.5;
+      box(w, 6, 9, color, cx, 3, z);
+      const techo = box(w + 0.8, 0.35, 10, tejaOsc, cx, 6.3, z); techo.rotation.x = mira * -0.08;
+      box(w * 0.4, 1.3, 0.1, vidrioOsc, cx - w * 0.15, 4.4, zf + mira * 0.02);
+      box(w * 0.3, 2.2, 0.1, rejaNegra, cx + w * 0.22, 1.3, zf + mira * 0.02);
+      box(w * 0.7, 0.15, 1.2, tejaOsc, cx - w * 0.05, 3.2, zf + mira * 0.6);                         // alero
+      box(w, 1.4, 0.08, rejaNegra, cx, 0.9, zf + mira * 1.6);                                       // reja del antejardín
+      for (const x of [x0 + 0.1, x1 - 0.1]) box(0.4, 1.8, 0.4, ladrillo, x, 1.1, zf + mira * 1.6);
+    }
+    // Edificio blanco de 4 pisos
+    function blanco(x0, x1, zf, mira = 1) {
+      const w = x1 - x0, cx = (x0 + x1) / 2, z = zf - mira * 6;
+      box(w, 12.5, 12, blancoC, cx, 6.25, z);
+      for (let p = 0; p < 4; p++) {
+        const y = 1.8 + p * 3;
+        box(w * 0.8, 1.5, 0.1, vidrioOsc, cx, y + 0.5, zf + mira * 0.02);
+        box(w * 0.85, 0.9, 1.1, blancoC, cx, y - 0.3, zf + mira * 0.55);                              // antepecho
+      }
+    }
+
+    // Lado del edificio, hacia donde llega el taxi (x positivo)
+    casa(19.6, 27.4, FRENTE);
+    torreLadrillo(28, 41, 17);
+    medianoLadrillo(42.5, 55, 8);
+    blanco(57, 66, FRENTE);
+    // Lado izquierdo (hacia la esquina de la Cra. 81)
+    blanco(-27, -16.5, FRENTE);
+    medianoLadrillo(-41, -28.5, 9);
+    torreLadrillo(-57, -43, 15);
+    // Enfrente: casas de dos pisos (dejando libre el tiro de la cámara)
+    const ZE = ROAD_S + 6.4;
+    [[-52, -43, crema], [-42, -33, blancoC], [-32, -23, crema], [-22, -13, blancoC], [-12, -4, crema]].forEach(([a, b, c]) => casa(a, b, ZE, c, -1));
+    [[-72, -63, blancoC], [-62, -53, crema]].forEach(([a, b, c]) => casa(a, b, ZE, c, -1));
+  }
+
   function streetLamp(x, z, dir) {
     const pole = std(0x5c5650, { roughness: 0.6 });
     box(0.16, 7, 0.16, pole, x, 3.5, z);
