@@ -82,19 +82,48 @@ h1 em, h2 em { font-style: italic; color: var(--cobre); }
 .btn-crema:hover { background: var(--salvia-suave); }
 :focus-visible { outline: 2px solid var(--agua); outline-offset: 3px; }
 
-/* ---------- Splash ---------- */
-#splash {
+/* ---------- Intro: llegada en taxi ---------- */
+body.en-intro { overflow: hidden; }
+#intro {
   position: fixed; inset: 0; z-index: 100;
-  display: grid; place-items: center;
-  background: var(--crema);
+  background: linear-gradient(180deg, #dfe9ea 0%, #ece4d8 60%, #e3d7c6 100%);
   transition: opacity .9s var(--ease), visibility .9s;
 }
-#splash.fuera { opacity: 0; visibility: hidden; }
-.splash-logo { text-align: center; color: var(--cacao); animation: aparecer 1.2s var(--ease) both; }
-.splash-logo .ondas { width: 64px; height: 28px; margin: 0 auto 14px; display: block; color: var(--agua); }
-.splash-logo .marca { display: block; font-family: var(--marca); font-size: 30px; letter-spacing: .08em; }
-.splash-logo .sub { display: block; font-family: var(--serif); letter-spacing: .5em; font-size: 14px; margin-top: 6px; color: var(--cobre); }
-@keyframes aparecer { from { opacity: 0; transform: translateY(12px); } }
+#intro.fuera { opacity: 0; visibility: hidden; pointer-events: none; }
+#intro-canvas { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s var(--ease); }
+#intro.lista #intro-canvas { opacity: 1; }
+.intro-carga {
+  position: absolute; left: 50%; top: 50%; width: 120px; height: 2px; margin-left: -60px;
+  background: rgba(90, 64, 48, .15); border-radius: 2px; overflow: hidden; transition: opacity .5s;
+}
+.intro-carga span { position: absolute; inset: 0; width: 40%; background: var(--cobre); animation: cargando 1.1s ease-in-out infinite; }
+@keyframes cargando { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+#intro.lista .intro-carga { opacity: 0; }
+.saltar {
+  position: absolute; right: 24px; bottom: 24px;
+  border: 1px solid rgba(47, 35, 27, .18); background: rgba(244, 239, 231, .75); backdrop-filter: blur(10px);
+  color: var(--nogal); font: 500 13px var(--sans); letter-spacing: .04em;
+  padding: 10px 18px; border-radius: 999px; cursor: pointer;
+  opacity: 0; animation: aparecer .8s 1.5s var(--ease) forwards;
+  transition: background .3s, color .3s;
+}
+.saltar:hover { background: var(--nogal); color: var(--crema); }
+.intro-velo {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: var(--crema); opacity: 0; pointer-events: none;
+  transition: opacity 1.1s var(--ease);
+}
+.intro-velo p {
+  margin: 0; font-family: var(--serif); font-style: italic; font-size: clamp(34px, 4vw, 54px); color: var(--cobre);
+  opacity: 0; transform: translateY(10px); transition: opacity .8s .35s var(--ease), transform .8s .35s var(--ease);
+}
+#intro.entrando .intro-velo { opacity: 1; }
+#intro.entrando .intro-velo p { opacity: 1; transform: none; }
+#intro.entrando .saltar { opacity: 0; pointer-events: none; animation: none; }
+
+/* Mientras corre la intro, la web espera; al terminar, el inicio aparece suave */
+.hero-texto > *, .hero-3d { animation-play-state: paused; }
+body.web-lista .hero-texto > *, body.web-lista .hero-3d { animation-play-state: running; }
 
 /* ---------- Navegación ---------- */
 .nav {

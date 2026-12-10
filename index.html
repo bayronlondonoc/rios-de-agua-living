@@ -16,13 +16,12 @@
 </head>
 <body>
 
-<!-- Pantalla de carga -->
-<div id="splash" aria-hidden="true">
-  <div class="splash-logo">
-    <svg class="ondas" viewBox="0 0 60 26" aria-hidden="true"><path d="M2 5c8-4 14 4 22 0s14-4 22 0 10 2 12 0"/><path d="M2 12c8-4 14 4 22 0s14-4 22 0 10 2 12 0"/><path d="M2 19c8-4 14 4 22 0s14-4 22 0 10 2 12 0"/></svg>
-    <span class="marca">RÍOS DE AGUA</span>
-    <span class="sub">LIVING</span>
-  </div>
+<!-- Intro: la llegada en taxi, en pantalla completa -->
+<div id="intro" role="img" aria-label="Animación: un taxi amarillo llega al edificio, alguien se baja y entra">
+  <canvas id="intro-canvas"></canvas>
+  <div class="intro-carga" aria-hidden="true"><span></span></div>
+  <button id="saltar-intro" class="saltar">Saltar intro <span aria-hidden="true">→</span></button>
+  <div class="intro-velo" aria-hidden="true"><p>Bienvenido</p></div>
 </div>
 
 <header class="nav" id="nav">
@@ -53,20 +52,19 @@
       <h1>Un nuevo espacio para <em>vivir</em>, <em>trabajar</em> y <em>fluir</em>.</h1>
       <p class="lead">Ríos de Agua Living nace en el occidente de Medellín, a un paso de La Floresta: una forma más cálida y tranquila de habitar la ciudad.</p>
       <div class="hero-cta">
-        <button class="btn btn-solido" id="btn-llegada">
+        <a class="btn btn-solido" href="#concepto">Descubrir el concepto</a>
+        <button class="btn btn-linea" id="btn-llegada">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-          Ver la llegada
+          Ver la llegada otra vez
         </button>
-        <a class="btn btn-linea" href="#concepto">Descubrir el concepto</a>
       </div>
       <p class="hero-dir">Cl. 48B #81-33 · Calasanz, Medellín</p>
     </div>
 
     <div class="hero-3d">
       <div class="marco">
-        <canvas id="escena" aria-label="Modelo 3D del edificio Ríos de Agua Living con un taxi llegando"></canvas>
+        <canvas id="escena" aria-label="Modelo 3D del edificio Ríos de Agua Living"></canvas>
         <div class="chips" role="group" aria-label="Vistas del edificio">
-          <button data-vista="llegada" class="activo">Llegada</button>
           <button data-vista="fachada">Fachada</button>
           <button data-vista="calle">Desde la calle</button>
           <button data-vista="aerea">Aérea</button>

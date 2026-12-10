@@ -1,9 +1,13 @@
-// Escena 3D: edificio Ríos de Agua Living + calle + llegada en taxi.
-// Uso: const escena = crearEscena(canvas); escena.vista('fachada'); escena.llegada(); escena.noche(true);
+// Escena 3D: edificio Ríos de Agua Living + calle.
+// Dos modos:
+//   'intro'    → llega el taxi, se baja la persona y la cámara pasa a primera persona hasta la puerta.
+//   'edificio' → solo el edificio, para explorar con el mouse.
+// Uso: const escena = crearEscena(canvas, { modo: 'intro', alEntrar: () => {...} });
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-export function crearEscena(canvas, { alTerminarLlegada } = {}) {
+export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
+  const INTRO = modo === 'intro';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -14,14 +18,14 @@ export function crearEscena(canvas, { alTerminarLlegada } = {}) {
   const FOG_DAY = new THREE.Color(0xe9e0d3), FOG_NIGHT = new THREE.Color(0x1d1a1f);
   scene.fog = new THREE.Fog(FOG_DAY.clone(), 85, 230);
 
-  const camera = new THREE.PerspectiveCamera(40, 1, 0.5, 600);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 600);
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true;
   controls.enableZoom = false;              // la rueda hace scroll en la página
   controls.enablePan = false;
   controls.maxPolarAngle = Math.PI * 0.49;
   controls.autoRotateSpeed = 0.5;
-  if (matchMedia('(pointer: coarse)').matches) controls.enabled = false;
+  if (INTRO || matchMedia('(pointer: coarse)').matches) controls.enabled = false;
 
   // ---------- Luz ----------
   const hemi = new THREE.HemisphereLight(0xfff3e2, 0x9a8670, 0.95);
@@ -71,7 +75,7 @@ export function crearEscena(canvas, { alTerminarLlegada } = {}) {
   box(0.12, 5, 0.12, M.frame, 2.5, H + 2.5, 2);
   box(W + 0.05, GF, 0.3, M.brick, 0, GF / 2, D / 2 + 0.05);
   box(W - 3, GF - 1, 0.1, litGlass(), -1, GF / 2 + 0.1, D / 2 + 0.25);
-  box(2.2, 3, 0.12, M.frame, 3.2, 1.5, D / 2 + 0.25);
+  box(2.2, 3, 0.12, std(0x9a6a45, { emissive: 0x7a4a2a, emissiveIntensity: 0.55 }), 3.2, 1.5, D / 2 + 0.25); // lobby cálido
 
   for (let i = 0; i < N; i++) {
     const y0 = GF + i * FH, left = i % 2 === 0;
@@ -228,8 +232,9 @@ export function crearEscena(canvas, { alTerminarLlegada } = {}) {
     return { g, legL, legR, armL, armR };
   }
 
-  const taxi = makeTaxi(); scene.add(taxi.g);
-  const person = makePerson(); scene.add(person.g);
+  const taxi = makeTaxi();
+  const person = makePerson();
+  if (INTRO) { scene.add(taxi.g); scene.add(person.g); }
 
   // ---------- Animación de llegada ----------
   const TZ = ROAD_N + 2.4, STOP_X = 2.4, START_X = 75, END_X = -110, px0 = STOP_X + 0.9;
@@ -238,7 +243,7 @@ export function crearEscena(canvas, { alTerminarLlegada } = {}) {
   const PLEN = SEG.reduce((a, b) => a + b, 0);
   const SPEED = 1.25, T_ARRIVE = 7, T_DOOR = 7.2, T_OUT = 7.9, T_WALK = 8.6;
   const T_INSIDE = T_WALK + PLEN / SPEED, T_CLOSE = 10.6, T_LEAVE = 12;
-  const arr = { t: 0, playing: false, phase: 0, doorK: 0 };
+  const arr = { t: 0, playing: false, phase: 0, doorK: 0, dx: 0, dz: -1, y: 0, entro: false };
   const ease = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
   const easeOut = k => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 3);
 
@@ -280,6 +285,8 @@ export function crearEscena(canvas, { alTerminarLlegada } = {}) {
       P.g.visible = d < PLEN - 0.2;
       const y = p.z < ROAD_N - 0.1 ? 0.2 : 0;
       P.g.position.set(p.x, P.g.position.y + (y - P.g.position.y) * Math.min(1, dt * 12), p.z);
+      const len = Math.hypot(p.dx, p.dz) || 1;
+      arr.dx = p.dx / len; arr.dz = p.dz / len;
       let da = Math.atan2(p.dx, p.dz) - P.g.rotation.y;
       da = Math.atan2(Math.sin(da), Math.cos(da));
       P.g.rotation.y += da * Math.min(1, dt * 8);
@@ -290,21 +297,54 @@ export function crearEscena(canvas, { alTerminarLlegada } = {}) {
     const to = (o, v) => o.rotation.x += (v - o.rotation.x) * Math.min(1, dt * 10);
     to(P.legL, s * 0.55); to(P.legR, -s * 0.55); to(P.armL, -s * 0.45); to(P.armR, s * 0.2);
 
-    const near = P.g.visible && Math.hypot(P.g.position.x - 3.2, P.g.position.z - (D / 2 + 0.4)) < 3;
+    const activo = t > T_OUT && t < T_INSIDE;
+    const near = activo && Math.hypot(P.g.position.x - 3.2, P.g.position.z - (D / 2 + 0.4)) < 3.2;
     arr.doorK += ((near ? 1 : 0) - arr.doorK) * Math.min(1, dt * 4);
     doorL.position.x = 2.67 - arr.doorK;
     doorR.position.x = 3.73 + arr.doorK;
 
-    if (t > T_INSIDE + 2.5 && tx <= END_X) {
-      arr.playing = false;
-      alTerminarLlegada && alTerminarLlegada();
+    camaraIntro(t, dt, walking);
+
+    // Al cruzar la puerta: avisar para pasar a la web
+    if (!arr.entro && t > T_WALK && P.g.position.z < D / 2 + 1.5) {
+      arr.entro = true;
+      alEntrar && alEntrar();
     }
+    if (t > T_INSIDE + 3) arr.playing = false;
   }
   setTaxiX(START_X); person.g.visible = false;
 
+  // ---------- Cámara de la intro: plano de cine → primera persona ----------
+  const cineIni = new THREE.Vector3(30, 6.5, 42), cineFin = new THREE.Vector3(9, 5.6, 25);
+  const cineMira = new THREE.Vector3(40, 1.2, TZ);
+  const tmpPos = new THREE.Vector3(), tmpMira = new THREE.Vector3(), ojo = new THREE.Vector3(), ojoMira = new THREE.Vector3();
+  const T_FP = T_WALK - 0.5, T_FP_DUR = 1.8;      // cuándo y cuánto tarda el paso a primera persona
+  function camaraIntro(t, dt, walking) {
+    // 1) plano de cine que acompaña al taxi
+    tmpPos.lerpVectors(cineIni, cineFin, ease(t / 8));
+    const deseo = t < T_ARRIVE
+      ? tmpMira.set(taxi.g.position.x - 1, 1.1, TZ - 0.4)
+      : tmpMira.set(px0, 1.2, TZ - 1.0);
+    cineMira.lerp(deseo, Math.min(1, dt * 2.5));
+
+    // 2) ojos de la persona, mirando hacia donde camina y un poco hacia arriba
+    const bob = walking ? Math.sin(arr.phase * 2) * 0.035 : 0;
+    const P = person.g.position;
+    ojo.set(P.x + arr.dx * 0.12, P.y + 1.66 + bob, P.z + arr.dz * 0.12);
+    ojoMira.set(ojo.x + arr.dx * 6, ojo.y + 0.9, ojo.z + arr.dz * 6);
+
+    const k = ease((t - T_FP) / T_FP_DUR);
+    camera.position.lerpVectors(tmpPos, ojo, k);
+    controls.target.lerpVectors(cineMira, ojoMira, k);
+    camera.fov = 40 + 22 * k;
+    camera.updateProjectionMatrix();
+    camera.lookAt(controls.target);
+    if (k > 0.55) person.g.visible = false;     // en primera persona no se ve el propio cuerpo
+  }
+
   // ---------- Vistas de cámara ----------
   const VISTAS = {
-    llegada: { p: [21, 11, 40], t: [1, 3, 11] },
+    inicio: { p: [-34, 20, 52], t: [0, 19, 0] },
     fachada: { p: [0, 24, 66], t: [0, 24, 0] },
     calle: { p: [-12, 1.7, 30], t: [0, 30, 0] },
     aerea: { p: [-58, 78, 64], t: [0, 18, 0] },
@@ -317,7 +357,12 @@ export function crearEscena(canvas, { alTerminarLlegada } = {}) {
     if (instant) { camera.position.copy(e.p); controls.target.copy(e.t); tween = null; return; }
     tween = { s: { p: camera.position.clone(), t: controls.target.clone() }, e, k: 0 };
   }
-  vista('llegada', true);
+  if (INTRO) {
+    camera.position.copy(cineIni); controls.target.copy(cineMira); camera.lookAt(cineMira);
+  } else {
+    vista('inicio', true);
+    controls.autoRotate = true;                 // gira despacio hasta que la persona lo toque
+  }
 
   // ---------- Día / noche ----------
   function noche(on) {
@@ -332,41 +377,55 @@ export function crearEscena(canvas, { alTerminarLlegada } = {}) {
     });
   }
 
-  // ---------- Render (solo cuando el panel está en pantalla) ----------
+  // ---------- Render (solo cuando el lienzo está en pantalla) ----------
   let visible = true;
-  new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(canvas);
+  const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; });
+  io.observe(canvas);
   function resize() {
     const r = canvas.parentElement.getBoundingClientRect();
     renderer.setSize(r.width, r.height, false);
     camera.aspect = r.width / r.height;
-    camera.fov = camera.aspect < 0.8 ? 52 : 40;
+    if (!INTRO) camera.fov = camera.aspect < 0.8 ? 52 : 40;
     camera.updateProjectionMatrix();
   }
-  new ResizeObserver(resize).observe(canvas.parentElement);
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvas.parentElement);
   resize();
 
   const clock = new THREE.Clock();
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), 0.05);
     if (!visible) return;
-    updateArrival(dt);
-    if (tween) {
-      tween.k = Math.min(1, tween.k + dt * 1.4);
-      const e = 1 - Math.pow(1 - tween.k, 3);
-      camera.position.lerpVectors(tween.s.p, tween.e.p, e);
-      controls.target.lerpVectors(tween.s.t, tween.e.t, e);
-      if (tween.k >= 1) tween = null;
+    if (INTRO) {
+      updateArrival(dt);
+      if (camera.aspect < 0.8) { camera.fov += 14; camera.updateProjectionMatrix(); camera.fov -= 14; }
+    } else {
+      if (tween) {
+        tween.k = Math.min(1, tween.k + dt * 1.4);
+        const e = 1 - Math.pow(1 - tween.k, 3);
+        camera.position.lerpVectors(tween.s.p, tween.e.p, e);
+        controls.target.lerpVectors(tween.s.t, tween.e.t, e);
+        if (tween.k >= 1) tween = null;
+      }
+      controls.update();
     }
-    controls.update();
     renderer.render(scene, camera);
   });
   canvas.addEventListener('pointerdown', () => { controls.autoRotate = false; tween = null; });
 
   return {
-    llegada() { arr.t = 0; arr.playing = true; arr.doorK = 0; setTaxiX(START_X); person.g.visible = false; vista('llegada'); },
+    // intro
+    iniciar() { arr.t = 0; arr.playing = true; arr.entro = false; arr.doorK = 0; setTaxiX(START_X); person.g.visible = false; },
+    // edificio
     vista,
     noche,
     girar(on) { controls.autoRotate = on; if (on) tween = null; },
-    get reproduciendo() { return arr.playing; },
+    destruir() {
+      renderer.setAnimationLoop(null);
+      io.disconnect(); ro.disconnect(); controls.dispose();
+      scene.traverse(o => { if (o.isMesh) { o.geometry.dispose(); [].concat(o.material).forEach(m => { m.map && m.map.dispose(); m.dispose(); }); } });
+      renderer.dispose();
+      renderer.forceContextLoss();
+    },
   };
 }

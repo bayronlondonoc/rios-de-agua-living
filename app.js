@@ -3,41 +3,81 @@ const $ = (s, c = document) => c.querySelector(s);
 const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 
 // ---------- Estado global ----------
-const STATE = { vista: 'llegada', noche: false, girar: false, sonido: false };
-let escena = null;
+const STATE = { intro: false, vista: 'inicio', noche: false, girar: true, sonido: false };
+let escena = null;       // edificio del inicio
+let introEscena = null;  // llegada en taxi (pantalla completa)
+const cargar3D = () => import('./escena3d.js');
 
-// ---------- Escena 3D (si falla, la página sigue funcionando) ----------
-async function iniciar3D() {
+// =====================================================================
+//  INTRO: llega el taxi, se baja la persona y entramos en primera persona
+// =====================================================================
+const intro = $('#intro');
+let terminando = false;
+let seguro = null;
+
+async function correrIntro() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return terminarIntro(true);
+  STATE.intro = true; terminando = false;
+  scrollTo(0, 0);
+  document.body.classList.add('en-intro');
+  intro.classList.remove('fuera', 'entrando', 'lista');
   try {
-    const { crearEscena } = await import('./escena3d.js');
-    escena = crearEscena($('#escena'), {
-      alTerminarLlegada: () => $('#btn-llegada').classList.remove('sonando'),
-    });
+    const { crearEscena } = await cargar3D();
+    introEscena = crearEscena($('#intro-canvas'), { modo: 'intro', alEntrar: () => terminarIntro() });
+    intro.classList.add('lista');
+    introEscena.iniciar();
+    clearTimeout(seguro);
+    seguro = setTimeout(() => terminarIntro(), 22000);   // nunca quedarse atrapado en la intro
+  } catch (e) {
+    console.warn('No se pudo cargar la intro 3D:', e);
+    terminarIntro(true);
+  }
+}
+
+function terminarIntro(rapido = false) {
+  if (terminando || !STATE.intro) { if (rapido) mostrarWeb(); return; }
+  terminando = true;
+  intro.classList.add('entrando');                 // velo crema: "cruzamos la puerta"
+  setTimeout(() => {
+    intro.classList.add('fuera');
+    document.body.classList.remove('en-intro');
+    mostrarWeb();
+    setTimeout(() => {
+      if (introEscena) { introEscena.destruir(); introEscena = null; }
+      STATE.intro = false;
+    }, 900);
+  }, rapido ? 0 : 1300);
+}
+
+$('#saltar-intro').addEventListener('click', () => terminarIntro());
+addEventListener('keydown', e => { if (e.key === 'Escape' && STATE.intro) terminarIntro(); });
+
+// =====================================================================
+//  WEB: edificio 3D del inicio (sin taxi)
+// =====================================================================
+let webMostrada = false;
+async function mostrarWeb() {
+  if (webMostrada) return; webMostrada = true;
+  document.body.classList.add('web-lista');
+  try {
+    const { crearEscena } = await cargar3D();
+    escena = crearEscena($('#escena'), { modo: 'edificio' });
+    $('#btn-girar').classList.add('activo');
   } catch (e) {
     console.warn('No se pudo cargar el 3D:', e);
-    const marco = $('.marco');
-    marco.innerHTML = '<img src="assets/fotos/01_lanzamiento_dic2026.jpg" alt="Fachada de Ríos de Agua Living" style="width:100%;height:100%;object-fit:cover">';
+    $('.marco').innerHTML = '<img src="assets/fotos/01_lanzamiento_dic2026.jpg" alt="Fachada de Ríos de Agua Living" style="width:100%;height:100%;object-fit:cover">';
   }
 }
 
 function marcarVista(nombre) {
   $$('.chips [data-vista]').forEach(b => b.classList.toggle('activo', b.dataset.vista === nombre));
 }
-
-function verLlegada() {
-  if (!escena) return;
-  STATE.vista = 'llegada'; STATE.girar = false;
-  $('#btn-girar').classList.remove('activo');
-  marcarVista('llegada');
-  escena.llegada();
-}
-
 $$('.chips [data-vista]').forEach(b => b.addEventListener('click', () => {
   if (!escena) return;
   STATE.vista = b.dataset.vista; STATE.girar = false;
   $('#btn-girar').classList.remove('activo');
   marcarVista(STATE.vista);
-  if (STATE.vista === 'llegada') verLlegada(); else escena.vista(STATE.vista);
+  escena.vista(STATE.vista);
 }));
 $('#btn-girar').addEventListener('click', e => {
   if (!escena) return;
@@ -53,10 +93,10 @@ $('#btn-noche').addEventListener('click', e => {
   $('.marco').classList.toggle('de-noche', STATE.noche);
   escena.noche(STATE.noche);
 });
-$('#btn-llegada').addEventListener('click', () => {
-  $('.hero-3d').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  verLlegada();
+$('#escena').addEventListener('pointerdown', () => {
+  STATE.girar = false; $('#btn-girar').classList.remove('activo');
 });
+$('#btn-llegada').addEventListener('click', () => correrIntro());
 
 // ---------- Navegación sólida al hacer scroll ----------
 const nav = $('#nav');
@@ -115,14 +155,5 @@ $('#btn-sonido').addEventListener('click', e => {
   audio.vol.gain.setTargetAtTime(STATE.sonido ? 0.18 : 0, audio.ctx.currentTime, 0.6);
 });
 
-// ---------- Arranque ----------
-const listo = iniciar3D();
-let arrancado = false;
-async function arrancar() {
-  if (arrancado) return; arrancado = true;
-  await listo;
-  $('#splash').classList.add('fuera');
-  verLlegada();                                      // la llegada en taxi arranca sola
-}
-addEventListener('load', () => setTimeout(arrancar, 700));
-setTimeout(arrancar, 4000);                          // por si algo externo (mapa, fuentes) tarda
+// ---------- Arranque: lo primero que se ve es la llegada ----------
+correrIntro();
