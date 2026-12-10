@@ -6,7 +6,7 @@ const $$ = (s, c = document) => [...c.querySelectorAll(s)];
 const STATE = { intro: false, vista: 'inicio', noche: false, girar: true, sonido: false };
 let escena = null;       // edificio del inicio
 let introEscena = null;  // llegada en taxi (pantalla completa)
-const cargar3D = () => import('./escena3d.js?v=20261210c');
+const cargar3D = () => import('./escena3d.js?v=20261210d');
 
 // =====================================================================
 //  INTRO: llega el taxi, se baja la persona y entramos en primera persona
@@ -157,3 +157,16 @@ $('#btn-sonido').addEventListener('click', e => {
 
 // ---------- Arranque: lo primero que se ve es la llegada ----------
 correrIntro();
+
+// ---------- Mapa: lugares cercanos ----------
+$$('.lugares button').forEach(b => b.addEventListener('click', () => {
+  $$('.lugares button').forEach(x => x.classList.toggle('activo', x === b));
+  $('#mapa').src = 'https://www.google.com/maps?q=' + encodeURIComponent(b.dataset.q) + '&z=15&output=embed';
+}));
+
+// ---------- Menú: resaltar la sección visible ----------
+const enlaces = $$('.links a');
+const obsSec = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) enlaces.forEach(a => a.classList.toggle('actual', a.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-45% 0px -50% 0px' });
+$$('main section[id]').forEach(s => obsSec.observe(s));

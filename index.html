@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ríos de Agua Living · Medellín</title>
 <meta name="description" content="Ríos de Agua Living: un nuevo espacio para vivir, trabajar y fluir en Calasanz, Medellín. Muy pronto.">
-<meta name="theme-color" content="#f4efe7">
+<meta name="theme-color" content="#1e3a2b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Josefin+Sans:wght@300;400;600&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261210c">
+<link rel="stylesheet" href="style.css?v=20261210d">
 <script type="importmap">
 { "imports": { "three": "./lib/three.module.js", "three/addons/controls/OrbitControls.js": "./lib/OrbitControls.js" } }
 </script>
@@ -30,122 +30,134 @@
     <span><b>RÍOS DE AGUA</b><small>LIVING</small></span>
   </a>
   <nav class="links" aria-label="Secciones">
+    <a href="#inicio" class="actual">Inicio</a>
     <a href="#concepto">Concepto</a>
+    <a href="#espacios">Espacios</a>
     <a href="#detalles">Detalles</a>
     <a href="#ubicacion">Ubicación</a>
     <a href="#galeria">Galería</a>
+    <a href="#contacto">Contacto</a>
   </nav>
-  <div class="nav-acciones">
-    <button class="btn-sonido" id="btn-sonido" aria-pressed="false" title="Sonido de agua">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="on" d="M16 8.5c1.2 1 1.2 6 0 7M18.5 6c2.6 2.4 2.6 9.6 0 12"/></svg>
-      <span class="sr">Sonido de agua</span>
-    </button>
-    <a class="btn btn-solido" href="#contacto">Quiero información</a>
-  </div>
+  <button class="btn-sonido" id="btn-sonido" aria-pressed="false" title="Sonido de agua">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="on" d="M16 8.5c1.2 1 1.2 6 0 7M18.5 6c2.6 2.4 2.6 9.6 0 12"/></svg>
+    <span class="sr">Sonido de agua</span>
+  </button>
+  <a class="reserva" href="#contacto">Quiero<br>información</a>
 </header>
 
-<main>
-  <!-- HERO con el edificio 3D -->
-  <section class="hero" id="inicio">
-    <div class="hero-texto">
-      <p class="eyebrow"><span class="punto"></span> Calasanz · Medellín · Muy pronto</p>
-      <h1>Un nuevo espacio para <em>vivir</em>, <em>trabajar</em> y <em>fluir</em>.</h1>
-      <p class="lead">Ríos de Agua Living nace en el occidente de Medellín, a un paso de La Floresta: una forma más cálida y tranquila de habitar la ciudad.</p>
-      <div class="hero-cta">
-        <a class="btn btn-solido" href="#concepto">Descubrir el concepto</a>
-        <button class="btn btn-linea" id="btn-llegada">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-          Ver la llegada otra vez
-        </button>
-      </div>
-      <p class="hero-dir">Cl. 48B #81-33 · Calasanz, Medellín</p>
-    </div>
+<a class="lengueta" href="#contacto">Muy<br>pronto</a>
+<a class="wa-flotante" href="https://wa.me/573043628887?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20R%C3%ADos%20de%20Agua%20Living" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.7 14.7 0 0 0 5.7 5c2.1.9 2.9 1 4 .8.6-.1 1.9-.8 2.2-1.5s.3-1.4.2-1.5-.3-.2-.6-.3z"/></svg>
+</a>
 
-    <div class="hero-3d">
-      <div class="marco">
-        <canvas id="escena" aria-label="Modelo 3D del edificio Ríos de Agua Living"></canvas>
-        <div class="chips" role="group" aria-label="Vistas del edificio">
-          <button data-vista="entrada">Entrada</button>
-          <button data-vista="fachada">Fachada</button>
-          <button data-vista="calle">Desde la calle</button>
-          <button data-vista="aerea">Aérea</button>
-          <button id="btn-girar">Girar</button>
-          <button id="btn-noche">Noche</button>
-        </div>
-        <p class="pista">Arrastra para girar el edificio</p>
-        <p class="nota-3d">Modelo ilustrativo</p>
-      </div>
+<main>
+  <!-- INICIO: solo el edificio, a todo lo ancho -->
+  <section class="hero" id="inicio">
+    <div class="marco">
+      <canvas id="escena" aria-label="Modelo 3D del edificio Ríos de Agua Living"></canvas>
     </div>
-    <svg class="ola" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40c120-30 240-30 360 0s240 30 360 0 240-30 360 0 240 30 360 0v30H0z"/></svg>
+    <div class="hero-cap">
+      <p class="eyebrow">Calasanz · Medellín · Muy pronto</p>
+      <p class="hero-titulo">Ríos de Agua<span>Living</span></p>
+    </div>
+    <div class="chips" role="group" aria-label="Vistas del edificio">
+      <button data-vista="entrada">Entrada</button>
+      <button data-vista="fachada">Fachada</button>
+      <button data-vista="calle">Calle</button>
+      <button data-vista="aerea">Aérea</button>
+      <button id="btn-girar">Girar</button>
+      <button id="btn-noche">Noche</button>
+    </div>
+    <p class="nota-3d">Modelo ilustrativo · arrastra para girar</p>
   </section>
 
-  <!-- CONCEPTO -->
-  <section class="concepto" id="concepto">
+  <!-- BIENVENIDA -->
+  <section class="bienvenida" id="concepto">
+    <div class="contenedor bien-grid">
+      <div class="bien-izq">
+        <h1 class="titulo revelar">¡Bienvenido a<br>Ríos de Agua Living!</h1>
+        <figure class="foto-r grande revelar"><img src="assets/fotos/04_detalles_ago21_3.jpg" alt="Muro claro junto a un panel de madera con luz de tarde" loading="lazy"></figure>
+        <svg class="sello" viewBox="0 0 200 200" aria-hidden="true">
+          <defs><path id="circulo" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0"/></defs>
+          <text><textPath href="#circulo">RÍOS DE AGUA · LIVING · MEDELLÍN · CALASANZ ·</textPath></text>
+        </svg>
+        <p class="bien-texto revelar">Un nuevo espacio para <strong>vivir, trabajar y fluir</strong> en el occidente de Medellín, a un paso de La Floresta: una forma más cálida y tranquila de habitar la ciudad.</p>
+        <div class="bien-cta revelar">
+          <a class="btn btn-verde" href="#espacios">Descubrir el concepto</a>
+          <button class="btn btn-borde" id="btn-llegada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Ver la llegada</button>
+        </div>
+      </div>
+      <div class="bien-der">
+        <figure class="foto-r alta revelar"><img src="assets/fotos/05_detalles_ago21_4.jpg" alt="Lámpara colgante sobre muro blanco" loading="lazy"></figure>
+        <figure class="foto-r media revelar"><img src="assets/fotos/02_detalles_ago21_1.jpg" alt="Taza de café sobre una mesa con sombra diagonal" loading="lazy"></figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESPACIOS: vivir, trabajar, fluir -->
+  <section class="espacios" id="espacios">
     <div class="contenedor">
-      <p class="kicker revelar">El concepto</p>
-      <h2 class="revelar">Algo nuevo está por <em>fluir</em> en Medellín.</h2>
-      <p class="intro revelar">Como el agua, la vida diaria debería moverse sin esfuerzo. Por eso cada espacio está pensado alrededor de tres ritmos.</p>
-      <div class="pilares">
-        <article class="pilar revelar">
-          <span class="num">01</span>
-          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 22 24 9l16 13v17H8z"/><path d="M20 39V28h8v11"/></svg>
-          <h3>Vivir</h3>
-          <p>Un hogar luminoso, de materiales cálidos y balcones abiertos a la ciudad.</p>
+      <h2 class="titulo centro revelar">Vivir · Trabajar · Fluir</h2>
+      <div class="tarjetas">
+        <article class="tarjeta revelar" tabindex="0">
+          <img src="assets/fotos/04_detalles_ago21_3.jpg" alt="" loading="lazy">
+          <div class="tarjeta-txt"><h3>Vivir</h3><p>Un hogar luminoso, de materiales cálidos y balcones abiertos a la ciudad.</p><span>Ver más</span></div>
         </article>
-        <article class="pilar revelar">
-          <span class="num">02</span>
-          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="12" width="32" height="20" rx="2"/><path d="M4 36h40M20 32v4h8v-4"/></svg>
-          <h3>Trabajar</h3>
-          <p>Espacios serenos para concentrarte, crear y conectar sin salir de casa.</p>
+        <article class="tarjeta revelar" tabindex="0">
+          <img src="assets/fotos/02_detalles_ago21_1.jpg" alt="" loading="lazy">
+          <div class="tarjeta-txt"><h3>Trabajar</h3><p>Espacios serenos para concentrarte, crear y conectar sin salir de casa.</p><span>Ver más</span></div>
         </article>
-        <article class="pilar revelar">
-          <span class="num">03</span>
-          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18c6-5 12 5 18 0s12-5 18 0M6 26c6-5 12 5 18 0s12-5 18 0M6 34c6-5 12 5 18 0s12-5 18 0"/></svg>
-          <h3>Fluir</h3>
-          <p>Disfrutar Medellín a tu manera: su clima, su verde y su gente, a la vuelta de la esquina.</p>
+        <article class="tarjeta revelar" tabindex="0">
+          <img src="assets/fotos/03_detalles_ago21_2.jpg" alt="" loading="lazy">
+          <div class="tarjeta-txt"><h3>Fluir</h3><p>Disfrutar Medellín a tu manera: su clima, su verde y su gente, a la vuelta de la esquina.</p><span>Ver más</span></div>
         </article>
       </div>
+      <p class="centro-txt revelar">Como el agua, la vida diaria debería moverse sin esfuerzo. Por eso cada espacio está pensado alrededor de tres ritmos.</p>
+      <div class="centro revelar"><a class="btn btn-verde" href="#contacto">Quiero información</a></div>
+    </div>
+  </section>
+
+  <!-- FRANJA OSCURA CON LA CITA -->
+  <section class="banda">
+    <div class="banda-in revelar">
+      <svg class="ondas" viewBox="0 0 60 26" aria-hidden="true"><path d="M2 5c8-4 14 4 22 0s14-4 22 0 10 2 12 0"/><path d="M2 12c8-4 14 4 22 0s14-4 22 0 10 2 12 0"/><path d="M2 19c8-4 14 4 22 0s14-4 22 0 10 2 12 0"/></svg>
+      <blockquote>“Hay proyectos que comienzan con una idea y se construyen con cada detalle.”</blockquote>
     </div>
   </section>
 
   <!-- DETALLES -->
   <section class="detalles" id="detalles">
-    <div class="contenedor detalles-grid">
-      <div class="detalles-texto revelar">
-        <p class="kicker">Los detalles</p>
-        <h2>Una textura. Una sensación. <em>Una forma de habitar.</em></h2>
-        <p>Madera que abriga, muros que juegan con la luz y contrastes que respiran. La identidad de Ríos de Agua también se construye en lo pequeño.</p>
+    <div class="contenedor det-grid">
+      <div class="det-izq">
+        <h2 class="titulo revelar">¡Descubre<br>los detalles!</h2>
+        <p class="revelar">Madera que abriga, muros que juegan con la luz y contrastes que respiran. La identidad de Ríos de Agua también se construye en lo pequeño.</p>
+        <figure class="foto-r ancha revelar"><img src="assets/fotos/05_detalles_ago21_4.jpg" alt="Lámpara colgante sobre muro blanco: el contraste también fluye" loading="lazy"><figcaption>El contraste también fluye</figcaption></figure>
       </div>
-      <figure class="foto f1 revelar"><img src="assets/fotos/04_detalles_ago21_3.jpg" alt="Muro claro junto a un panel de madera con luz de tarde: Calidez que habita el espacio" loading="lazy"><figcaption>Calidez que habita el espacio</figcaption></figure>
-      <figure class="foto f2 revelar"><img src="assets/fotos/02_detalles_ago21_1.jpg" alt="Taza de café sobre una mesa con sombra diagonal: Detalles que generan identidad" loading="lazy"><figcaption>Detalles que generan identidad</figcaption></figure>
-      <figure class="foto f3 revelar"><img src="assets/fotos/05_detalles_ago21_4.jpg" alt="Lámpara colgante sobre muro blanco: El contraste también fluye" loading="lazy"><figcaption>El contraste también fluye</figcaption></figure>
-      <figure class="foto f4 revelar"><img src="assets/fotos/03_detalles_ago21_2.jpg" alt="Esquina de muros blancos y piso de concreto: La identidad también se construye en los detalles" loading="lazy"><figcaption>La identidad se construye en los detalles</figcaption></figure>
+      <figure class="foto-r det-alta revelar"><img src="assets/fotos/03_detalles_ago21_2.jpg" alt="Esquina de muros blancos y piso de concreto" loading="lazy"><figcaption>La identidad se construye en los detalles</figcaption></figure>
     </div>
-  </section>
-
-  <!-- CITA -->
-  <section class="cita">
-    <svg class="ondas grande revelar" viewBox="0 0 60 26" aria-hidden="true"><path d="M2 5c8-4 14 4 22 0s14-4 22 0 10 2 12 0"/><path d="M2 12c8-4 14 4 22 0s14-4 22 0 10 2 12 0"/><path d="M2 19c8-4 14 4 22 0s14-4 22 0 10 2 12 0"/></svg>
-    <blockquote class="revelar">“Hay proyectos que comienzan con una idea y se construyen con cada detalle.”</blockquote>
   </section>
 
   <!-- UBICACIÓN -->
   <section class="ubicacion" id="ubicacion">
-    <div class="contenedor ubic-grid">
-      <div class="revelar">
-        <p class="kicker">Ubicación</p>
-        <h2>En el corazón de <em>Calasanz</em>.</h2>
-        <p>Un barrio tranquilo y residencial del occidente de Medellín, vecino de La Floresta y cerca de Laureles y el Estadio.</p>
-        <ul class="datos">
-          <li><span>Dirección</span>Cl. 48B #81-33, Calasanz</li>
-          <li><span>Ciudad</span>Medellín, Antioquia</li>
-          <li><span>Estado</span>Lanzamiento · Muy pronto</li>
-        </ul>
-        <a class="btn btn-linea" href="https://www.google.com/maps/search/?api=1&query=Cl.+48B+%2381-33+Calasanz+Medell%C3%ADn" target="_blank" rel="noopener">Abrir en Google Maps</a>
-      </div>
-      <div class="mapa revelar">
-        <iframe title="Mapa de Ríos de Agua Living" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
-          src="https://www.google.com/maps?q=Cl.+48B+%2381-33,+Calasanz,+Medell%C3%ADn&z=16&output=embed"></iframe>
+    <div class="contenedor">
+      <h2 class="titulo centro revelar">Calasanz, tu barrio;<br>Ríos de Agua, tu casa</h2>
+      <p class="centro-txt revelar">Explora lo que encontrarás cerca de ti. Estamos en Cl. 48B #81-33, en el occidente de Medellín.</p>
+      <div class="ubic-grid">
+        <div class="revelar">
+          <p class="etiqueta">Alrededores</p>
+          <p>Un barrio tranquilo y residencial, vecino de La Floresta y cerca de Laureles y el Estadio. Toca un lugar para verlo en el mapa.</p>
+          <ul class="lugares">
+            <li><button data-q="Cl. 48B #81-33, Calasanz, Medellín" class="activo">Ríos de Agua Living</button></li>
+            <li><button data-q="La Floresta, Medellín">La Floresta</button></li>
+            <li><button data-q="Laureles, Medellín">Laureles</button></li>
+            <li><button data-q="Estadio Atanasio Girardot, Medellín">Estadio</button></li>
+          </ul>
+          <a class="btn btn-borde" href="https://www.google.com/maps/search/?api=1&query=Cl.+48B+%2381-33+Calasanz+Medell%C3%ADn" target="_blank" rel="noopener">Abrir en Google Maps</a>
+        </div>
+        <div class="mapa revelar">
+          <iframe id="mapa" title="Mapa de Ríos de Agua Living" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+            src="https://www.google.com/maps?q=Cl.+48B+%2381-33,+Calasanz,+Medell%C3%ADn&z=16&output=embed"></iframe>
+        </div>
       </div>
     </div>
   </section>
@@ -153,13 +165,7 @@
   <!-- GALERÍA -->
   <section class="galeria" id="galeria">
     <div class="contenedor">
-      <div class="galeria-cab revelar">
-        <div>
-          <p class="kicker">Galería</p>
-          <h2>Empieza a tomar <em>forma</em>.</h2>
-        </div>
-        <a class="link-ig" href="https://www.instagram.com/riosdeagua_living/" target="_blank" rel="noopener">@riosdeagua_living →</a>
-      </div>
+      <h2 class="titulo centro revelar">Galería</h2>
       <div class="galeria-grid">
         <button class="g-item alto revelar" data-src="assets/fotos/01_lanzamiento_dic2026.jpg" aria-label="Ampliar foto de la fachada"><img src="assets/fotos/01_lanzamiento_dic2026.jpg" alt="Fachada del edificio Ríos de Agua Living vista desde la calle" loading="lazy"></button>
         <button class="g-item revelar" data-src="assets/fotos/07_muy_pronto_ago18.jpg" aria-label="Ampliar imagen Muy pronto"><img src="assets/fotos/07_muy_pronto_ago18.jpg" alt="Logo de Ríos de Agua Living: algo nuevo está por fluir en Medellín" loading="lazy"></button>
@@ -172,26 +178,39 @@
 
   <!-- CONTACTO -->
   <section class="contacto" id="contacto">
-    <div class="contenedor contacto-in revelar">
-      <p class="kicker claro">Muy pronto</p>
-      <h2>Sé de los primeros en <em>fluir</em> con nosotros.</h2>
+    <div class="contacto-in revelar">
+      <h2 class="titulo claro">Sé de los primeros en fluir con nosotros</h2>
       <p>Escríbenos y te contamos todo sobre Ríos de Agua Living antes que nadie.</p>
       <div class="contacto-cta">
-        <a class="btn btn-crema" id="btn-whatsapp" href="https://wa.me/573043628887?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20R%C3%ADos%20de%20Agua%20Living" target="_blank" rel="noopener">Escribir por WhatsApp</a>
-        <a class="btn btn-linea claro" href="https://www.instagram.com/riosdeagua_living/" target="_blank" rel="noopener">Seguir en Instagram</a>
+        <a class="btn btn-durazno" id="btn-whatsapp" href="https://wa.me/573043628887?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20R%C3%ADos%20de%20Agua%20Living" target="_blank" rel="noopener">Escribir por WhatsApp</a>
+        <a class="btn btn-borde claro" href="https://www.instagram.com/riosdeagua_living/" target="_blank" rel="noopener">Seguir en Instagram</a>
       </div>
     </div>
   </section>
+  <a class="franja-ig" href="https://www.instagram.com/riosdeagua_living/" target="_blank" rel="noopener">Síguenos en @riosdeagua_living</a>
 </main>
 
 <footer class="pie">
   <div class="contenedor pie-in">
-    <a href="#inicio" class="logo claro" aria-label="Volver arriba">
+    <a href="#inicio" class="logo pie-logo" aria-label="Volver arriba">
       <svg class="ondas" viewBox="0 0 60 26" aria-hidden="true"><path d="M2 5c8-4 14 4 22 0s14-4 22 0 10 2 12 0"/><path d="M2 12c8-4 14 4 22 0s14-4 22 0 10 2 12 0"/><path d="M2 19c8-4 14 4 22 0s14-4 22 0 10 2 12 0"/></svg>
       <span><b>RÍOS DE AGUA</b><small>LIVING</small></span>
     </a>
-    <p>Cl. 48B #81-33 · Calasanz · Medellín, Colombia</p>
-    <p class="legal">Las imágenes 3D son ilustrativas y pueden variar del proyecto final.</p>
+    <div class="pie-col">
+      <p><strong>Ríos de Agua Living</strong><br>Cl. 48B #81-33 · Calasanz<br>Medellín, Colombia</p>
+      <a class="btn-pie" href="https://wa.me/573043628887?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20R%C3%ADos%20de%20Agua%20Living" target="_blank" rel="noopener">Quiero información</a>
+      <a class="btn-pie" href="https://www.google.com/maps/search/?api=1&query=Cl.+48B+%2381-33+Calasanz+Medell%C3%ADn" target="_blank" rel="noopener">Cómo llegar</a>
+    </div>
+    <div class="pie-col">
+      <p class="pie-tit">Síguenos</p>
+      <a class="ig" href="https://www.instagram.com/riosdeagua_living/" target="_blank" rel="noopener" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+      </a>
+    </div>
+  </div>
+  <div class="pie-barra">
+    <span>Las imágenes 3D son ilustrativas y pueden variar del proyecto final.</span>
+    <span>© 2026 Ríos de Agua Living</span>
   </div>
 </footer>
 
@@ -201,6 +220,6 @@
   <img id="visor-img" alt="">
 </div>
 
-<script type="module" src="app.js?v=20261210c"></script>
+<script type="module" src="app.js?v=20261210d"></script>
 </body>
 </html>
