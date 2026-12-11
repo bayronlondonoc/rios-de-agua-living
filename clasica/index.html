@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 
@@ -34,13 +34,13 @@
 <main>
   <!-- PORTADA -->
   <section class="portada" id="inicio">
-    <img class="portada-img" src="../assets/fotos/01_lanzamiento_dic2026.jpg" alt="Fachada del edificio Ríos de Agua Living">
+    <img class="portada-img" data-vel="0.35" src="../assets/fotos/01_lanzamiento_dic2026.jpg" alt="Fachada del edificio Ríos de Agua Living">
     <div class="portada-velo"></div>
     <div class="contenedor portada-txt">
-      <p class="sobre">Proyecto de vivienda · Calasanz, Medellín</p>
-      <h1>Un nuevo espacio para vivir, trabajar y fluir.</h1>
-      <p class="portada-lead">Ríos de Agua Living llega al occidente de Medellín, a un paso de La Floresta.</p>
-      <div class="portada-acc">
+      <p class="sobre entra" style="--d:.1s">Calasanz · Medellín · Muy pronto</p>
+      <h1 class="nombre"><span class="linea"><span class="entra" style="--d:.25s">Ríos de Agua</span></span><span class="linea sub"><span class="entra" style="--d:.55s">Living</span></span></h1>
+      <p class="portada-lead entra" style="--d:.8s">Un nuevo espacio para vivir, trabajar y fluir.</p>
+      <div class="portada-acc entra" style="--d:1s">
         <a class="boton boton-claro" href="#contacto">Solicitar información</a>
         <a class="boton boton-linea" href="#proyecto">Conocer el proyecto</a>
       </div>
@@ -50,6 +50,27 @@
       <div><dt>Dirección</dt><dd>Cl. 48B #81-33</dd></div>
       <div><dt>Estado</dt><dd>Lanzamiento · Muy pronto</dd></div>
     </dl>
+  </section>
+
+  <!-- BIENVENIDA -->
+  <section class="bienvenida" id="bienvenida">
+    <div class="contenedor bien-grid">
+      <div class="bien-izq">
+        <h2 class="bien-titulo desde-izq">¡Bienvenido a<br>Ríos de Agua Living!</h2>
+        <figure class="marco-foto grande desde-izq"><img data-vel="-0.08" src="../assets/fotos/04_detalles_ago21_3.jpg" alt="Muro claro junto a un panel de madera con luz de tarde" loading="lazy"></figure>
+        <svg class="sello" viewBox="0 0 200 200" aria-hidden="true">
+          <defs><path id="circulo" d="M100 100m-76 0a76 76 0 1 1 152 0a76 76 0 1 1-152 0"/></defs>
+          <text><textPath href="#circulo">RÍOS DE AGUA · LIVING · CALASANZ · MEDELLÍN ·</textPath></text>
+          <path class="ondas-sello" d="M78 92c7-4 12 4 22 0s15-4 22 0M78 100c7-4 12 4 22 0s15-4 22 0M78 108c7-4 12 4 22 0s15-4 22 0"/>
+        </svg>
+        <p class="bien-texto desde-abajo">Un proyecto residencial en Calasanz, al occidente de Medellín, pensado para quienes buscan una forma más cálida y tranquila de habitar la ciudad.</p>
+      </div>
+      <div class="bien-der">
+        <figure class="marco-foto alta desde-der" data-vel="-0.12"><img src="../assets/fotos/05_detalles_ago21_4.jpg" alt="Lámpara colgante sobre muro blanco" loading="lazy"></figure>
+        <figure class="marco-foto media desde-der" data-vel="0.06"><img src="../assets/fotos/02_detalles_ago21_1.jpg" alt="Taza de café sobre una mesa con sombra diagonal" loading="lazy"></figure>
+      </div>
+    </div>
+    <p class="deriva" data-deriva="0.25" aria-hidden="true">Vivir · Trabajar · Fluir · Vivir · Trabajar · Fluir</p>
   </section>
 
   <!-- PROYECTO -->
@@ -103,9 +124,9 @@
         <p class="texto">Madera que abriga, muros que juegan con la luz y contrastes que respiran.</p>
       </div>
       <div class="detalles">
-        <figure><img src="../assets/fotos/04_detalles_ago21_3.jpg" alt="Muro claro junto a un panel de madera" loading="lazy"><figcaption>Calidez que habita el espacio</figcaption></figure>
-        <figure><img src="../assets/fotos/02_detalles_ago21_1.jpg" alt="Taza de café sobre una mesa con sombra diagonal" loading="lazy"><figcaption>Detalles que generan identidad</figcaption></figure>
-        <figure><img src="../assets/fotos/05_detalles_ago21_4.jpg" alt="Lámpara colgante sobre muro blanco" loading="lazy"><figcaption>El contraste también fluye</figcaption></figure>
+        <figure class="desde-abajo" data-vel="0"><img src="../assets/fotos/04_detalles_ago21_3.jpg" alt="Muro claro junto a un panel de madera" loading="lazy"><figcaption>Calidez que habita el espacio</figcaption></figure>
+        <figure class="desde-abajo" data-vel="0.07"><img src="../assets/fotos/02_detalles_ago21_1.jpg" alt="Taza de café sobre una mesa con sombra diagonal" loading="lazy"><figcaption>Detalles que generan identidad</figcaption></figure>
+        <figure class="desde-abajo" data-vel="-0.05"><img src="../assets/fotos/05_detalles_ago21_4.jpg" alt="Lámpara colgante sobre muro blanco" loading="lazy"><figcaption>El contraste también fluye</figcaption></figure>
       </div>
     </div>
   </section>
@@ -134,7 +155,7 @@
         </table>
         <a class="boton boton-oscuro" href="https://www.google.com/maps/search/?api=1&query=Cl.+48B+%2381-33+Calasanz+Medell%C3%ADn" target="_blank" rel="noopener">Ver en Google Maps</a>
       </div>
-      <div class="mapa">
+      <div class="mapa desde-der">
         <iframe title="Mapa de Ríos de Agua Living" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
           src="https://www.google.com/maps?q=Cl.+48B+%2381-33,+Calasanz,+Medell%C3%ADn&z=16&output=embed"></iframe>
       </div>
@@ -199,6 +220,6 @@
   <img id="visor-img" alt="">
 </div>
 
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

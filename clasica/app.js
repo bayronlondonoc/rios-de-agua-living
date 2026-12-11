@@ -17,8 +17,9 @@ ham.addEventListener('click', () => {
 $$('#menu a').forEach(a => a.addEventListener('click', () => { cab.classList.remove('abierto'); ham.setAttribute('aria-expanded', 'false'); }));
 
 // Aparición sobria al bajar
-const piezas = $$('.seccion h2, .seccion .texto, .pilares article, .detalles figure, .tabla, .mapa, .galeria .g, .formulario, .cita blockquote');
+const piezas = $$('.seccion h2, .seccion .texto, .pilares article, .tabla, .galeria .g, .formulario, .cita blockquote').filter(el => !el.matches('.desde-izq, .desde-der, .desde-abajo'));
 piezas.forEach(el => el.classList.add('aparece'));
+piezas.push(...$$('.desde-izq, .desde-der, .desde-abajo'));
 const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visto'); obs.unobserve(e.target); } }), { threshold: 0.12 });
 piezas.forEach(el => obs.observe(el));
 
@@ -42,3 +43,30 @@ $('#formulario').addEventListener('submit', e => {
   if (msj) txt += ' ' + msj;
   window.open('https://wa.me/573043628887?text=' + encodeURIComponent(txt), '_blank', 'noopener');
 });
+
+// Movimiento al bajar: cada pieza con data-vel se desplaza a su propio ritmo (parallax)
+// y la frase de fondo se corre de lado, como en la referencia
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const capas = $$('[data-vel]').map(el => ({ el, v: parseFloat(el.dataset.vel), y: 0 }));
+const derivas = $$('[data-deriva]').map(el => ({ el, v: parseFloat(el.dataset.deriva) }));
+let pendiente = false;
+function mover() {
+  pendiente = false;
+  const vc = innerHeight / 2;
+  for (const c of capas) {
+    if (!c.v) continue;
+    const r = c.el.getBoundingClientRect();
+    const centro = r.top - c.y + r.height / 2;           // posición sin el desplazamiento actual
+    if (centro < -innerHeight || centro > innerHeight * 2) continue;
+    c.y = (vc - centro) * c.v;
+    c.el.style.translate = '0 ' + c.y.toFixed(1) + 'px';
+  }
+  for (const d of derivas) {
+    const r = d.el.getBoundingClientRect();
+    d.el.style.translate = ((vc - (r.top + r.height / 2)) * d.v - 120).toFixed(1) + 'px 0';
+  }
+}
+if (!quieto) {
+  addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(mover); } }, { passive: true });
+  addEventListener('resize', mover); mover();
+}
