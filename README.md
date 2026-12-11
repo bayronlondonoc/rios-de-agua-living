@@ -49,3 +49,9 @@ Netlify, Vercel, GitHub Pages o el hosting que uses: funciona tal cual.
 - Confirmar el número de WhatsApp.
 - Confirmar con el proyecto que se pueden usar sus fotos y su logo.
 - El modelo 3D es ilustrativo (hecho a partir de una sola foto de la fachada).
+
+## Versión clásica (alternativa seria)
+
+En `clasica/` hay una segunda versión de la página, sobria y sin animación 3D, para comparar con la animada:
+https://bayronlondonoc.github.io/rios-de-agua-living/clasica/
+Usa las mismas fotos de `assets/fotos/`. El formulario de contacto no guarda nada: abre WhatsApp con el mensaje armado.
