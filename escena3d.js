@@ -269,6 +269,38 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
     const ZE = ROAD_S + 6.4;
     [[-52, -43, crema], [-42, -33, blancoC], [-32, -23, crema], [-22, -13, blancoC], [-12, -4, crema]].forEach(([a, b, c]) => casa(a, b, ZE, c, -1));
     [[-72, -63, blancoC], [-62, -53, crema]].forEach(([a, b, c]) => casa(a, b, ZE, c, -1));
+
+    // Más cuadra a lado y lado para que no queden huecos (de donde sale el taxi y hacia la esquina)
+    let sem = 11;
+    const azar = () => (sem = (sem * 16807) % 2147483647) / 2147483647;
+    function hilera(desde, hasta, dir) {
+      let x = desde;
+      while (dir > 0 ? x < hasta : x > hasta) {
+        const tipo = Math.floor(azar() * 4), ancho = [13, 12, 9, 10][tipo];
+        const a = dir > 0 ? x : x - ancho, b = dir > 0 ? x + ancho : x;
+        if (tipo === 0) torreLadrillo(a, b, 12 + Math.floor(azar() * 7));
+        else if (tipo === 1) medianoLadrillo(a, b, 6 + Math.floor(azar() * 4));
+        else if (tipo === 2) casa(a, b, FRENTE, azar() < 0.5 ? crema : blancoC);
+        else blanco(a, b, FRENTE);
+        x += dir * (ancho + 1.2);
+      }
+    }
+    hilera(67.5, 160, 1);
+    hilera(-58.5, -160, -1);
+    // enfrente, más allá del tiro de la cámara
+    for (let x = 80; x < 160; x += 10) casa(x, x + 9, ZE, azar() < 0.5 ? crema : blancoC, -1);
+    for (let x = -82; x > -160; x -= 10) casa(x - 9, x, ZE, azar() < 0.5 ? crema : blancoC, -1);
+    // telón de fondo: torres detrás de la cuadra y detrás de las casas de enfrente
+    const fondoMats = [ladrillo, ladrillo2, blancoC, crema];
+    for (let x = -170; x < 170; x += 11 + azar() * 6) {
+      const h = 18 + azar() * 30, w = 8 + azar() * 5, m = fondoMats[Math.floor(azar() * 4)];
+      box(w, h, 10, m, x, h / 2, -34 - azar() * 18);
+    }
+    for (let x = -170; x < 170; x += 12 + azar() * 6) {
+      if (x > 5 && x < 60) continue;                 // libre donde arranca la cámara
+      const h = 14 + azar() * 26, w = 8 + azar() * 5, m = fondoMats[Math.floor(azar() * 4)];
+      box(w, h, 10, m, x, h / 2, ROAD_S + 30 + azar() * 16);
+    }
   }
 
   function streetLamp(x, z, dir) {
