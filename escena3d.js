@@ -181,8 +181,10 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
   for (let i = 0; i < 12; i++) { const x = -80 + i * 7 + rnd() * 3; tree(x, ROAD_S + 9 + rnd() * 8, 10 + rnd() * 6); }
   for (let i = 0; i < 6; i++) tree(58 + i * 7 + rnd() * 3, ROAD_S + 9 + rnd() * 8, 10 + rnd() * 6);
 
-  // ---------- La cuadra (solo en la intro): vecinos reales de la Cl. 48B ----------
-  if (INTRO) {
+  // ---------- La cuadra: vecinos reales de la Cl. 48B ----------
+  {
+    // en la web, la cámara gira alrededor del edificio: no poner edificios altos en su recorrido
+    const enAnillo = (x, z, h) => !INTRO && h > 8 && Math.hypot(x, z) > 40 && Math.hypot(x, z) < 84;
     const ladrillo = std(0xa65a3c, { roughness: 0.95 });
     const ladrillo2 = std(0x95503a, { roughness: 0.95 });
     const vidrioOsc = std(0x2a3238, { roughness: 0.15, metalness: 0.4 });
@@ -196,6 +198,7 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
     // Torre alta de ladrillo con balcones salientes, portones negros y muro con setos
     function torreLadrillo(x0, x1, pisos, fondo = 16) {
       const w = x1 - x0, cx = (x0 + x1) / 2, h = 4 + pisos * 2.8, z = FRENTE - fondo / 2 - 1.2;
+      if (enAnillo(cx, z, h)) return;
       box(w, h, fondo, ladrillo, cx, h / 2, z);
       box(w * 0.42, h + 2.5, fondo * 0.5, ladrillo2, cx - w * 0.12, (h + 2.5) / 2, z + 1);       // núcleo más alto
       const zf = z + fondo / 2;
@@ -220,6 +223,7 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
     // Edificio mediano de ladrillo con esquinas blancas
     function medianoLadrillo(x0, x1, pisos) {
       const w = x1 - x0, cx = (x0 + x1) / 2, h = 2 + pisos * 2.7, z = FRENTE - 7;
+      if (enAnillo(cx, z, h)) return;
       box(w, h, 12, ladrillo, cx, h / 2, z);
       for (const x of [x0 + 0.25, x1 - 0.25]) box(0.6, h + 0.4, 12.2, blancoC, x, (h + 0.4) / 2, z);
       box(w + 0.3, 0.5, 12.3, blancoC, cx, h + 0.25, z);
@@ -248,6 +252,7 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
     // Edificio blanco de 4 pisos
     function blanco(x0, x1, zf, mira = 1) {
       const w = x1 - x0, cx = (x0 + x1) / 2, z = zf - mira * 6;
+      if (enAnillo(cx, z, 12.5)) return;
       box(w, 12.5, 12, blancoC, cx, 6.25, z);
       for (let p = 0; p < 4; p++) {
         const y = 1.8 + p * 3;
@@ -294,12 +299,101 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
     const fondoMats = [ladrillo, ladrillo2, blancoC, crema];
     for (let x = -170; x < 170; x += 11 + azar() * 6) {
       const h = 18 + azar() * 30, w = 8 + azar() * 5, m = fondoMats[Math.floor(azar() * 4)];
-      box(w, h, 10, m, x, h / 2, -34 - azar() * 18);
+      const zb = -62 - azar() * 16;
+      if (!enAnillo(x, zb, h)) box(w, h, 10, m, x, h / 2, zb);
     }
     for (let x = -170; x < 170; x += 12 + azar() * 6) {
       if (x > 5 && x < 60) continue;                 // libre donde arranca la cámara
       const h = 14 + azar() * 26, w = 8 + azar() * 5, m = fondoMats[Math.floor(azar() * 4)];
-      box(w, h, 10, m, x, h / 2, ROAD_S + 30 + azar() * 16);
+      const zb = ROAD_S + 30 + azar() * 16;
+      if (!enAnillo(x, zb, h)) box(w, h, 10, m, x, h / 2, zb);
+    }
+  }
+
+  // ---------- Metro de Medellín (línea B) con la estación Floresta, detrás del edificio ----------
+  const MZ = -44, MY = 10;                          // eje del viaducto y altura del tablero
+  const concreto = std(0xb9b6ae, { roughness: 0.9 });
+  const concreto2 = std(0xa19d95, { roughness: 0.9 });
+  const metal = std(0xd7d9da, { roughness: 0.4, metalness: 0.5 });
+  const metalOsc = std(0x5c6166, { roughness: 0.5, metalness: 0.4 });
+  // viaducto: tablero, pretiles y pilas sencillas con cabezal
+  box(420, 1.4, 9, concreto, 0, MY - 0.7, MZ);
+  for (const s of [-1, 1]) box(420, 1.0, 0.3, concreto2, 0, MY + 0.5, MZ + s * 4.35);
+  for (const s of [-1, 1]) for (const r of [-0.7, 0.7]) box(420, 0.12, 0.12, metalOsc, 0, MY + 0.06, MZ + s * 2.1 + r);
+  for (let x = -203; x <= 203; x += 14) {
+    const pila = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.0, MY - 1.4, 14), concreto);
+    pila.position.set(x, (MY - 1.4) / 2, MZ); pila.castShadow = true; scene.add(pila);
+    box(2.6, 1.0, 7.5, concreto2, x, MY - 1.9, MZ);
+  }
+  // estación Floresta: andenes laterales, cubierta a dos aguas y torre de acceso
+  const SX = 24, SL = 56;
+  for (const s of [-1, 1]) {
+    box(SL, 1.2, 4, concreto, SX, MY - 0.6, MZ + s * 6.4);                                  // andén
+    box(SL, 1.1, 0.12, metal, SX, MY + 0.55, MZ + s * 8.35);                                // baranda
+    for (let x = SX - SL / 2 + 3; x <= SX + SL / 2 - 3; x += 7) box(0.35, 5.5, 0.35, metalOsc, x, MY + 2.75, MZ + s * 8.1);
+    const cub = box(SL + 2, 0.25, 10.5, metal, SX, MY + 6.4, MZ + s * 4.6);                  // agua de la cubierta
+    cub.rotation.x = s * 0.2;
+  }
+  box(SL + 2, 0.5, 0.6, metalOsc, SX, MY + 7.45, MZ);                                        // cumbrera
+  for (let x = SX - SL / 2 + 6; x <= SX + SL / 2 - 6; x += 12) {                            // pilas dobles de la estación
+    for (const s of [-1, 1]) {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.85, MY - 1.2, 12), concreto);
+      p.position.set(x, (MY - 1.2) / 2, MZ + s * 6.4); p.castShadow = true; scene.add(p);
+    }
+  }
+  // torre de escaleras y pasarela hacia la calle (lado del edificio)
+  box(7, MY + 1, 6, concreto2, SX + 14, (MY + 1) / 2, MZ + 13);
+  box(7.4, 0.4, 6.4, metal, SX + 14, MY + 1.2, MZ + 13);
+  box(4, 1.0, 4.6, concreto, SX + 14, MY - 0.5, MZ + 9.2);
+  for (let i = 0; i < 4; i++) box(5.6, 0.12, 0.08, metalOsc, SX + 14, 2 + i * 2.2, MZ + 16.05);
+  // letrero FLORESTA
+  const lc = document.createElement('canvas'); lc.width = 1024; lc.height = 200;
+  const lx = lc.getContext('2d');
+  lx.fillStyle = '#2f3a36'; lx.fillRect(0, 0, 1024, 200);
+  lx.fillStyle = '#7fbf3f'; lx.fillRect(0, 170, 1024, 30);
+  lx.fillStyle = '#fff'; lx.font = 'bold 120px "Josefin Sans", sans-serif'; lx.textAlign = 'center'; lx.textBaseline = 'middle';
+  lx.fillText('FLORESTA', 512, 92);
+  const ltex = new THREE.CanvasTexture(lc); ltex.colorSpace = THREE.SRGBColorSpace;
+  const lmat = new THREE.MeshStandardMaterial({ map: ltex, emissive: 0xffffff, emissiveMap: ltex, emissiveIntensity: 0.25 });
+  const letreroM = new THREE.Mesh(new THREE.BoxGeometry(14, 2.7, 0.3), [metalOsc, metalOsc, metalOsc, metalOsc, lmat, metalOsc]);
+  letreroM.position.set(SX, MY + 4.6, MZ + 9.6); scene.add(letreroM);
+
+  // trenes de 3 vagones, uno en cada vía
+  const cuerpoT = std(0xe4e6e3, { roughness: 0.35, metalness: 0.3 });
+  const vidrioT = std(0x1d252b, { roughness: 0.1, metalness: 0.6 });
+  const franjaT = std(0x3d8c3a, { roughness: 0.5 });
+  const faroT = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff2c4, emissiveIntensity: 0.8 });
+  function tren() {
+    const g = new THREE.Group();
+    for (let v = 0; v < 3; v++) {
+      const x = (v - 1) * 15.2;
+      box(14.8, 3.3, 2.9, cuerpoT, x, 2.2, 0, g);
+      box(14.8, 0.3, 2.6, metalOsc, x, 4.0, 0, g);
+      for (const s of [-1, 1]) {
+        box(13.6, 1.1, 0.05, vidrioT, x, 2.75, s * 1.47, g);
+        box(14.8, 0.32, 0.05, franjaT, x, 1.6, s * 1.47, g);
+        for (const d of [-4.5, 0, 4.5]) box(1.3, 2.4, 0.06, metalOsc, x + d, 1.95, s * 1.48, g);
+      }
+      box(12, 0.5, 2.2, metalOsc, x, 0.35, 0, g);
+    }
+    for (const s of [-1, 1]) {
+      box(0.08, 1.3, 2.4, vidrioT, s * 22.85, 2.8, 0, g);
+      for (const z of [-0.9, 0.9]) box(0.06, 0.25, 0.35, faroT, s * 22.9, 1.5, z, g);
+    }
+    scene.add(g); return g;
+  }
+  const trenes = [{ g: tren(), z: MZ - 2.1, dir: 1, x: -140 }, { g: tren(), z: MZ + 2.1, dir: -1, x: 160 }];
+  trenes.forEach(t => { t.g.position.set(t.x, MY, t.z); t.espera = 0; t.paro = false; });
+  function metro(dt) {
+    for (const t of trenes) {
+      if (t.espera > 0) { t.espera -= dt; continue; }
+      const antes = t.x;
+      const dist = (SX - t.x) * t.dir;                 // distancia a la estación
+      const v = dist > 0 && dist < 40 ? Math.max(3, 16 * dist / 40) : 16;
+      t.x += t.dir * v * dt;
+      if (!t.paro && (SX - antes) * t.dir > 0 && (SX - t.x) * t.dir <= 0) { t.x = SX; t.espera = 5; t.paro = true; }
+      if (t.x * t.dir > 220) { t.x = -220 * t.dir; t.paro = false; }
+      t.g.position.x = t.x;
     }
   }
 
@@ -699,6 +793,7 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
     fachada: { p: [0, 24, 66], t: [0, 24, 0] },
     calle: { p: [-12, 1.7, 30], t: [0, 30, 0] },
     aerea: { p: [-58, 78, 64], t: [0, 18, 0] },
+    metro: { p: [62, 26, -96], t: [14, 10, -36] },
   };
   let tween = null;
   function vista(nombre, instant = false) {
@@ -763,6 +858,7 @@ export function crearEscena(canvas, { modo = 'edificio', alEntrar } = {}) {
   renderer.setAnimationLoop(() => {
     const dt = Math.min(clock.getDelta(), 0.05);
     if (!visible) return;
+    metro(dt);
     if (INTRO) {
       updateArrival(dt);
       if (camera.aspect < 0.8) { camera.fov += 14; camera.updateProjectionMatrix(); camera.fov -= 14; }
