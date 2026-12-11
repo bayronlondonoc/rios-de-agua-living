@@ -247,3 +247,95 @@ h2 { font-size: clamp(32px, 3.6vw, 48px); }
 html, body { overflow-x: clip; }
 .portada h1.nombre { max-width: none; }
 @media (max-width: 960px) { .sello { position: relative; display: block; left: auto; right: auto; top: auto; bottom: auto; margin: -55px auto 0; } }
+
+/* ===== v3: bienvenida inicial, collage que se une, franja fija y carrusel ===== */
+
+/* Pantalla de bienvenida: blanco → nombre → Bienvenidos → entra la página */
+body.con-intro { overflow: hidden; }
+.intro {
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; background: #fff;
+  transition: opacity .9s ease, visibility .9s;
+}
+.intro.fuera { opacity: 0; visibility: hidden; }
+.intro-paso { position: absolute; text-align: center; opacity: 0; transform: translateY(18px); transition: opacity 1s ease, transform 1s ease; }
+.intro-paso.ver { opacity: 1; transform: none; }
+.intro-paso.ido { opacity: 0; transform: translateY(-14px); }
+.intro-nombre { font: 400 clamp(46px, 7vw, 96px)/1 var(--serif); color: var(--grafito); }
+.intro-sub { display: block; margin-top: 14px; font: 300 clamp(12px, 1.4vw, 16px) var(--sans); letter-spacing: 1em; text-transform: uppercase; color: var(--piedra); }
+.intro-linea { display: block; width: 0; height: 1px; margin: 26px auto 0; background: var(--piedra); transition: width 1.4s ease .3s; }
+.intro-paso.ver .intro-linea { width: 120px; }
+.intro-bien { font: italic 400 clamp(40px, 5.6vw, 72px)/1 var(--serif); color: var(--piedra); }
+.intro-saltar { position: absolute; right: 26px; bottom: 24px; background: none; border: 0; cursor: pointer; font: 500 11px var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--suave); }
+.intro-saltar:hover { color: var(--grafito); }
+/* la portada espera a que termine la bienvenida */
+body.con-intro .entra { animation-play-state: paused; }
+
+/* Bienvenida: collage de tarjetas redondeadas que se montan al bajar */
+.bienvenida { padding: 120px 0 150px; overflow: hidden; }
+.collage { display: grid; grid-template-columns: 1.05fr .95fr; align-items: start; }
+.col-izq { position: relative; z-index: 1; will-change: translate; }
+.col-der { position: relative; z-index: 2; margin-left: -70px; padding-top: 260px; display: grid; gap: 28px; will-change: translate; }
+.bien-kicker { margin: 0 0 12px; font: 400 13px var(--sans); letter-spacing: .12em; color: var(--suave); }
+.bien-titulo { font: 300 clamp(28px, 3.1vw, 42px)/1.25 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--grafito); margin-bottom: 34px; }
+.tarjeta-foto { margin: 0; overflow: hidden; border-radius: 18px; box-shadow: 0 30px 60px -28px rgba(20, 23, 25, .55); }
+.tarjeta-foto img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s ease; }
+.tarjeta-foto:hover img { transform: scale(1.04); }
+.t-grande { aspect-ratio: 16 / 10.5; }
+.t-arriba { aspect-ratio: 16 / 10.5; }
+.t-abajo { aspect-ratio: 4 / 4.3; width: 82%; justify-self: end; }
+.bienvenida .sello { position: absolute; left: -62px; top: auto; bottom: 60px; width: 140px; }
+.bienvenida .bien-texto { max-width: 46ch; margin: 34px 0 0 0; font-size: 15px; letter-spacing: .04em; color: var(--texto); }
+
+/* Franja oscura con foto que se mueve más lento */
+.banda-foto { position: relative; height: 78vh; min-height: 420px; overflow: hidden; display: grid; place-items: center; padding: 0 24px; text-align: center; }
+.banda-fondo {
+  position: absolute; inset: -22% 0; will-change: translate;
+  background: linear-gradient(rgba(16, 18, 19, .72), rgba(16, 18, 19, .72)), url(../assets/fotos/01_lanzamiento_dic2026.jpg) center / cover;
+}
+.banda-foto blockquote { position: relative; margin: 0; max-width: 26ch; font: italic 400 clamp(28px, 3.4vw, 46px)/1.35 var(--serif); color: #fff; }
+
+/* Carrusel "Conoce los espacios" */
+.carrusel-sec { padding: 110px 0 100px; }
+.titulo-centro { text-align: center; font: 300 clamp(24px, 2.6vw, 34px) var(--sans); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 44px; }
+.carrusel { position: relative; }
+.pista { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 56px) / 3); gap: 28px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding: 6px 2px 22px; }
+.pista::-webkit-scrollbar { display: none; }
+.carta { position: relative; scroll-snap-align: start; aspect-ratio: 4 / 3.1; overflow: hidden; border-radius: 22px; box-shadow: 0 24px 40px -26px rgba(20, 23, 25, .6); }
+.carta img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s ease; }
+.carta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(16, 18, 19, .75), rgba(16, 18, 19, .05) 55%); transition: background .5s; }
+.carta-txt { position: absolute; inset: auto 0 0; z-index: 1; padding: 22px; text-align: center; color: #fff; }
+.carta h3 { color: #fff; font: 400 18px var(--sans); letter-spacing: .26em; text-transform: uppercase; }
+.carta p { max-height: 0; margin: 0; overflow: hidden; opacity: 0; font-size: 14px; transition: max-height .6s ease, opacity .5s, margin .5s; }
+.carta span { display: inline-block; margin-top: 6px; font: 500 11px var(--sans); letter-spacing: .26em; text-transform: uppercase; color: #e8d9c6; }
+.carta:hover img { transform: scale(1.06); }
+.carta:hover::after { background: rgba(16, 18, 19, .7); }
+.carta:hover p { max-height: 100px; opacity: 1; margin-top: 10px; }
+.carta:hover span { opacity: 0; }
+.flecha {
+  position: absolute; top: calc(50% - 30px); z-index: 3; width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(255, 255, 255, .92); color: var(--grafito); font: 300 28px/1 var(--serif); box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .5);
+  transition: background .25s, color .25s;
+}
+.flecha:hover { background: var(--grafito); color: #fff; }
+.flecha.ant { left: -18px; }
+.flecha.sig { right: -18px; }
+.puntos { display: flex; justify-content: center; gap: 8px; margin: 6px 0 0; }
+.puntos i { width: 7px; height: 7px; border-radius: 50%; background: var(--linea); transition: background .3s, transform .3s; }
+.puntos i.activo { background: var(--grafito); transform: scale(1.2); }
+.centro { text-align: center; }
+.redondo { border-radius: 999px; }
+
+@media (max-width: 960px) {
+  .collage { grid-template-columns: 1fr; }
+  .col-der { margin-left: 0; padding-top: 0; margin-top: -60px; grid-template-columns: 1fr 1fr; align-items: start; }
+  .t-abajo { width: 100%; margin-top: 60px; }
+  .bienvenida .sello { position: relative; left: auto; bottom: auto; display: block; margin: -55px auto 0; width: 110px; }
+  .pista { grid-auto-columns: 78%; }
+  .flecha { display: none; }
+  .banda-fondo { inset: -12% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .intro { display: none; }
+  body.con-intro { overflow: auto; }
+}
+@media (max-width: 960px) { .col-izq, .col-der { translate: none !important; } .col-der { margin-top: 36px; } }

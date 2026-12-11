@@ -9,9 +9,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
-<body>
+<body class="con-intro">
+<div class="intro" id="intro" aria-hidden="true">
+  <p class="intro-paso" id="intro-nombre"><span class="intro-nombre">Ríos de Agua</span><span class="intro-sub">Living</span><span class="intro-linea"></span></p>
+  <p class="intro-paso intro-bien" id="intro-bien">Bienvenidos</p>
+  <button class="intro-saltar" id="intro-saltar">Saltar</button>
+</div>
 
 <header class="cab" id="cab">
   <div class="cab-in">
@@ -20,8 +25,9 @@
       <span class="marca-sub">Living</span>
     </a>
     <nav class="menu" id="menu" aria-label="Secciones">
+      <a href="#bienvenida">Bienvenida</a>
+      <a href="#concepto">Espacios</a>
       <a href="#proyecto">Proyecto</a>
-      <a href="#concepto">Concepto</a>
       <a href="#detalles">Detalles</a>
       <a href="#ubicacion">Ubicación</a>
       <a href="#galeria">Galería</a>
@@ -42,7 +48,7 @@
       <p class="portada-lead entra" style="--d:.8s">Un nuevo espacio para vivir, trabajar y fluir.</p>
       <div class="portada-acc entra" style="--d:1s">
         <a class="boton boton-claro" href="#contacto">Solicitar información</a>
-        <a class="boton boton-linea" href="#proyecto">Conocer el proyecto</a>
+        <a class="boton boton-linea" href="#bienvenida">Conocer el proyecto</a>
       </div>
     </div>
     <dl class="ficha">
@@ -52,25 +58,52 @@
     </dl>
   </section>
 
-  <!-- BIENVENIDA -->
+  <!-- BIENVENIDA: collage que se une al bajar -->
   <section class="bienvenida" id="bienvenida">
-    <div class="contenedor bien-grid">
-      <div class="bien-izq">
+    <div class="contenedor collage">
+      <div class="col-izq" data-vel="0.06">
+        <p class="bien-kicker desde-izq">Estás llegando a un lugar donde la ciudad se siente como en casa.</p>
         <h2 class="bien-titulo desde-izq">¡Bienvenido a<br>Ríos de Agua Living!</h2>
-        <figure class="marco-foto grande desde-izq"><img data-vel="-0.08" src="../assets/fotos/04_detalles_ago21_3.jpg" alt="Muro claro junto a un panel de madera con luz de tarde" loading="lazy"></figure>
+        <figure class="tarjeta-foto t-grande desde-abajo"><img src="../assets/fotos/04_detalles_ago21_3.jpg" alt="Muro claro junto a un panel de madera con luz de tarde" loading="lazy"></figure>
         <svg class="sello" viewBox="0 0 200 200" aria-hidden="true">
           <defs><path id="circulo" d="M100 100m-76 0a76 76 0 1 1 152 0a76 76 0 1 1-152 0"/></defs>
           <text><textPath href="#circulo">RÍOS DE AGUA · LIVING · CALASANZ · MEDELLÍN ·</textPath></text>
           <path class="ondas-sello" d="M78 92c7-4 12 4 22 0s15-4 22 0M78 100c7-4 12 4 22 0s15-4 22 0M78 108c7-4 12 4 22 0s15-4 22 0"/>
         </svg>
-        <p class="bien-texto desde-abajo">Un proyecto residencial en Calasanz, al occidente de Medellín, pensado para quienes buscan una forma más cálida y tranquila de habitar la ciudad.</p>
+        <p class="bien-texto desde-abajo">Somos un proyecto residencial en Calasanz, al occidente de Medellín, vecino de La Floresta y cerca de Laureles y el Estadio: una forma más cálida y tranquila de habitar la ciudad.</p>
       </div>
-      <div class="bien-der">
-        <figure class="marco-foto alta desde-der" data-vel="-0.12"><img src="../assets/fotos/05_detalles_ago21_4.jpg" alt="Lámpara colgante sobre muro blanco" loading="lazy"></figure>
-        <figure class="marco-foto media desde-der" data-vel="0.06"><img src="../assets/fotos/02_detalles_ago21_1.jpg" alt="Taza de café sobre una mesa con sombra diagonal" loading="lazy"></figure>
+      <div class="col-der" data-vel="-0.32">
+        <figure class="tarjeta-foto t-arriba desde-der"><img src="../assets/fotos/05_detalles_ago21_4.jpg" alt="Lámpara colgante sobre muro blanco" loading="lazy"></figure>
+        <figure class="tarjeta-foto t-abajo desde-der" data-vel="-0.1"><img src="../assets/fotos/02_detalles_ago21_1.jpg" alt="Taza de café sobre una mesa con sombra diagonal" loading="lazy"></figure>
       </div>
     </div>
-    <p class="deriva" data-deriva="0.25" aria-hidden="true">Vivir · Trabajar · Fluir · Vivir · Trabajar · Fluir</p>
+  </section>
+
+  <!-- FRANJA OSCURA CON FOTO FIJA -->
+  <section class="banda-foto" aria-label="Cita">
+    <div class="banda-fondo" data-vel="0.4"></div>
+    <blockquote class="desde-abajo">“Hay proyectos que comienzan con una idea y se construyen con cada detalle.”</blockquote>
+  </section>
+
+  <!-- CONCEPTO: carrusel de tarjetas -->
+  <section class="seccion carrusel-sec" id="concepto">
+    <div class="contenedor">
+      <h2 class="titulo-centro desde-abajo">Conoce los espacios</h2>
+      <div class="carrusel desde-abajo">
+        <button class="flecha ant" aria-label="Anterior">‹</button>
+        <div class="pista" id="pista">
+          <article class="carta"><img src="../assets/fotos/04_detalles_ago21_3.jpg" alt="" loading="lazy"><div class="carta-txt"><h3>Vivir</h3><p>Un hogar luminoso, de materiales cálidos y balcones abiertos a la ciudad.</p><span>Ver más</span></div></article>
+          <article class="carta"><img src="../assets/fotos/02_detalles_ago21_1.jpg" alt="" loading="lazy"><div class="carta-txt"><h3>Trabajar</h3><p>Espacios serenos para concentrarte, crear y conectar sin salir de casa.</p><span>Ver más</span></div></article>
+          <article class="carta"><img src="../assets/fotos/03_detalles_ago21_2.jpg" alt="" loading="lazy"><div class="carta-txt"><h3>Fluir</h3><p>Disfrutar Medellín a tu manera: su clima, su verde y su gente.</p><span>Ver más</span></div></article>
+          <article class="carta"><img src="../assets/fotos/05_detalles_ago21_4.jpg" alt="" loading="lazy"><div class="carta-txt"><h3>Detalles</h3><p>Contrastes que respiran y luz que acompaña cada rincón.</p><span>Ver más</span></div></article>
+          <article class="carta"><img src="../assets/fotos/01_lanzamiento_dic2026.jpg" alt="" loading="lazy"><div class="carta-txt"><h3>El edificio</h3><p>Una fachada luminosa en una calle arborizada de Calasanz.</p><span>Ver más</span></div></article>
+        </div>
+        <button class="flecha sig" aria-label="Siguiente">›</button>
+      </div>
+      <div class="puntos" id="puntos" aria-hidden="true"></div>
+      <p class="centro-txt desde-abajo">Como el agua, la vida diaria debería moverse sin esfuerzo. Por eso cada espacio está pensado alrededor de tres ritmos: vivir, trabajar y fluir.</p>
+      <div class="centro desde-abajo"><a class="boton boton-oscuro redondo" href="#contacto">Solicitar información</a></div>
+    </div>
   </section>
 
   <!-- PROYECTO -->
@@ -88,37 +121,12 @@
     </div>
   </section>
 
-  <!-- CONCEPTO -->
-  <section class="seccion gris" id="concepto">
-    <div class="contenedor">
-      <p class="sobre oscuro">02 — Concepto</p>
-      <h2 class="titulo-corto">Tres ritmos, un mismo lugar.</h2>
-      <div class="pilares">
-        <article>
-          <span class="num">I</span>
-          <h3>Vivir</h3>
-          <p>Un hogar luminoso, de materiales cálidos y balcones abiertos a la ciudad.</p>
-        </article>
-        <article>
-          <span class="num">II</span>
-          <h3>Trabajar</h3>
-          <p>Espacios serenos para concentrarte, crear y conectar sin salir de casa.</p>
-        </article>
-        <article>
-          <span class="num">III</span>
-          <h3>Fluir</h3>
-          <p>Disfrutar Medellín a tu manera: su clima, su verde y su gente, a la vuelta de la esquina.</p>
-        </article>
-      </div>
-    </div>
-  </section>
-
   <!-- DETALLES -->
   <section class="seccion" id="detalles">
     <div class="contenedor">
       <div class="cab-seccion">
         <div>
-          <p class="sobre oscuro">03 — Detalles</p>
+          <p class="sobre oscuro">02 — Detalles</p>
           <h2 class="titulo-corto">La identidad se construye en lo pequeño.</h2>
         </div>
         <p class="texto">Madera que abriga, muros que juegan con la luz y contrastes que respiran.</p>
@@ -131,18 +139,11 @@
     </div>
   </section>
 
-  <!-- CITA -->
-  <section class="cita">
-    <div class="contenedor">
-      <blockquote>“Hay proyectos que comienzan con una idea y se construyen con cada detalle.”</blockquote>
-    </div>
-  </section>
-
   <!-- UBICACIÓN -->
   <section class="seccion" id="ubicacion">
     <div class="contenedor dos-col alineado">
       <div>
-        <p class="sobre oscuro">04 — Ubicación</p>
+        <p class="sobre oscuro">03 — Ubicación</p>
         <h2 class="titulo-corto">Calasanz, Medellín.</h2>
         <p class="texto">Un barrio residencial del occidente de la ciudad, con calles arborizadas y cerca de la estación Floresta del metro.</p>
         <table class="tabla">
@@ -165,7 +166,7 @@
   <!-- GALERÍA -->
   <section class="seccion gris" id="galeria">
     <div class="contenedor">
-      <p class="sobre oscuro">05 — Galería</p>
+      <p class="sobre oscuro">04 — Galería</p>
       <h2 class="titulo-corto">Empieza a tomar forma.</h2>
       <div class="galeria">
         <button class="g ancho" data-src="../assets/fotos/01_lanzamiento_dic2026.jpg"><img src="../assets/fotos/01_lanzamiento_dic2026.jpg" alt="Fachada del edificio" loading="lazy"></button>
@@ -181,7 +182,7 @@
   <section class="seccion contacto" id="contacto">
     <div class="contenedor dos-col">
       <div>
-        <p class="sobre">06 — Contacto</p>
+        <p class="sobre">05 — Contacto</p>
         <h2>Reciba la información del lanzamiento.</h2>
         <p class="texto">Déjenos sus datos y le escribiremos por WhatsApp con toda la información de Ríos de Agua Living.</p>
         <ul class="canales">
@@ -220,6 +221,6 @@
   <img id="visor-img" alt="">
 </div>
 
-<script src="app.js?v=2"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>
